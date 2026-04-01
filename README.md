@@ -1,5 +1,5 @@
 # Wint-Frontend
-This project was created in 2022 at Senai, and I refactored all the code in 2023/2024 to make it clean and usable.
+This project was created in 2022 at Senai, and I refactored all the code in 2023/2024/2026 to make it clean and usable.
 
 It consists of a Web Page for a Portfolio Social Network.
 
