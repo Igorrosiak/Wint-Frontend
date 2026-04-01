@@ -99,7 +99,7 @@ const SignIn = () => {
         </form>
       </aside>
       <aside className="aside-logo w-1/2 max-[992px]:w-[250px] max-[992px]:mb-4">
-        <img src={wintLogo} alt="Wint Logotype" className="w-[80%] m-auto" />
+        <img src={wintLogo} alt="Wint Logotype" className="w-[400px] m-auto" />
       </aside>
     </div>
   );
