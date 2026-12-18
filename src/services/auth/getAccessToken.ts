@@ -1,6 +1,10 @@
 import { api } from "../../config/axios";
 
-export default function refreshToken(refreshToken: string): Promise<string> {
+interface GetAccessTokenResponse {
+  accessToken: string;
+}
+
+export default function getAccessToken(refreshToken: string): Promise<GetAccessTokenResponse> {
   return api.get(`auth/${refreshToken}`).then(
     (response) => {
       return response.data;

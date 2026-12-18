@@ -1,9 +1,17 @@
-import { IconType } from "react-icons";
-import { MdBusinessCenter } from "react-icons/md";
-import { PropsId } from "../../../types/propsId";
+import { PropsProfileComponents } from "../../../types/propsProfileComponents";
+import { useMemo } from "react";
+import getSkillsByUserId from "../../../services/skill/getSkillsByUserId";
+import { Skill as SkillType } from "../../../types/skill";
+import { useFetch } from "../../../hooks";
 
-const Skills = ({userId}: PropsId) => {
-  const skills = [
+const Skills = ({id}: PropsProfileComponents) => {
+  const fetchSkills = useMemo(() => {
+    return () => getSkillsByUserId(id);
+  }, [id]);
+
+  const { data: skills, loading, error } = useFetch<SkillType[]>(fetchSkills, [fetchSkills]);
+
+/*   const skills = [
     {
       name: "UI/UX Design",
       description: "Breve graduação em experiências de usuários",
@@ -26,7 +34,7 @@ const Skills = ({userId}: PropsId) => {
       description: "Typescript serve para um código mais limpo e organizado, nos permitindo também prevenir erros tipando variaveis",
       icon: MdBusinessCenter,
     },
-  ];
+  ]; */
 
   return (
     <section
@@ -39,17 +47,17 @@ const Skills = ({userId}: PropsId) => {
       <div
         className={`row-skills w-[80%] gap-5 mt-10 grid grid-cols-4 max-w-xl:bg-green-600 max-[1600px]:grid-cols-3 max-[992px]:grid-cols-2 max-[600px]:grid-cols-1 max-[300px]:w-[90%]`}
       >
-        {skills.length > 0 ? (
+        {loading && <h2>Carregando skills...</h2>}
+        {error && <h2 className="text-red-500">{error.message}</h2>}
+        {!loading && skills && skills.length > 0 ? (
           skills.map((skill, index) => {
-            const TheIcon: IconType = skill.icon;
-
             return (
               <div
                 key={index}
                 className="skill-card hover:scale-105 transition-all p-10 mx-auto flex flex-col items-center rounded-xl text-center bg-white shadow-xl"
               >
                 <div className="bg-[#F5F3FE] p-4 rounded-2xl">
-                  <TheIcon size={30} color="#7E74F1" />
+                  <skill.icon size={30} color="#7E74F1" />
                 </div>
                 <h4 className="text-xl mt-2">{skill.name}</h4>
                 <p className="text-sm mt-2">{skill.description}</p>

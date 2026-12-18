@@ -63,7 +63,11 @@ const SignUp = () => {
   return (
     <div className="sign-up-page w-[100vw] h-[100vh] overflow-x-hidden flex items-center justify-between bg-[#222222] text-white max-[992px]:flex-col max-[992px]:justify-start max-[992px]:pt-10">
       <aside className="aside-logo w-1/2 max-[992px]:w-[150px] max-[992px]:mb-4">
-        <img src={wintLogo} alt="Wint Logotype" className="ml-auto min-[993px]:w-[80%]" />
+        <img
+          src={wintLogo}
+          alt="Wint Logotype"
+          className="ml-auto min-[993px]:w-[80%]"
+        />
       </aside>
       <aside className="aside-form w-2/5 mx-auto max-[992px]:w-[90vw] max-[992px]:pb-6">
         <h1 className="mb-3 text-6xl text-center font-normal max-[1200px]:text-4xl min-[2000px]:text-9xl">
@@ -73,7 +77,10 @@ const SignUp = () => {
           Preencha os dados abaixo para realizar seu cadastro.
         </p>
         <form className="flex flex-col m-auto">
-          <label htmlFor="name" className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl">
+          <label
+            htmlFor="name"
+            className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl"
+          >
             Nome Completo
           </label>
           <input
@@ -83,7 +90,10 @@ const SignUp = () => {
             onChange={(e) => setName(e.target.value)}
             className="bg-[#383838] h-12 rounded-lg indent-3 mb-3 max-[1200px]:h-10 min-[2000px]:h-16"
           />
-          <label htmlFor="username" className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl">
+          <label
+            htmlFor="username"
+            className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl"
+          >
             Username
           </label>
           <input
@@ -93,7 +103,10 @@ const SignUp = () => {
             onChange={(e) => setUsername(e.target.value)}
             className="bg-[#383838] h-12 rounded-lg indent-3 mb-3 max-[1200px]:h-10 min-[2000px]:h-16"
           />
-          <label htmlFor="date" className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl">
+          <label
+            htmlFor="date"
+            className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl"
+          >
             Data de Nascimento
           </label>
           <input
@@ -107,7 +120,10 @@ const SignUp = () => {
               setActiveInput(true);
             }}
           />
-          <label htmlFor="email" className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl">
+          <label
+            htmlFor="email"
+            className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl"
+          >
             Email
           </label>
           <input
@@ -117,7 +133,10 @@ const SignUp = () => {
             onChange={(e) => setEmail(e.target.value)}
             className="bg-[#383838] h-12 rounded-lg indent-3 mb-3 max-[1200px]:h-10 min-[2000px]:h-16"
           />
-          <label htmlFor="password" className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl">
+          <label
+            htmlFor="password"
+            className="font-semibold text-lg mb-1 max-[1200px]:text-base min-[2000px]:text-3xl"
+          >
             Senha
           </label>
           <input

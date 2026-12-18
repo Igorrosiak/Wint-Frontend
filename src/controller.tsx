@@ -1,15 +1,15 @@
-import { useEffect } from "react";
 import { Route, Routes, BrowserRouter } from "react-router-dom";
-import moment from "moment";
-import { useUserContext } from "./contexts/auth";
+import { useAuthContext } from "./contexts/auth";
 import Profile from "./pages/profile/profile";
 import SignIn from "./pages/signIn/signIn";
 import SignUp from "./pages/signUp/signUp";
+import Feed from "./pages/feed/feed";
+import PostDetail from "./pages/postDetail/postDetail";
 
 function Controller() {
-  const { loggedStatus, setLoggedStatus } = useUserContext();
+  const { loggedStatus } = useAuthContext();
 
-  useEffect(() => {
+  /* useEffect(() => {
     const date = localStorage.getItem("loginDate");
     if (date === null) {
       localStorage.clear();
@@ -23,13 +23,15 @@ function Controller() {
       sessionStorage.clear();
       setLoggedStatus(false);
     }
-  });
+  }); */
 
   if (loggedStatus) {
     return (
       <BrowserRouter>
         <Routes>
-          <Route path={"/"} element={<Profile />} />
+          <Route path={"/profile/:username"} element={<Profile />} />
+          <Route path={"/feed"} element={<Feed />} />
+          <Route path={"/post/:postId"} element={<PostDetail />} />
         </Routes>
       </BrowserRouter>
     );

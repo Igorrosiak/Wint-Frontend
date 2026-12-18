@@ -1,4 +1,9 @@
+import { UserResponse } from "./user";
+
 export type Recommendation = {
-  _id: string;
-  name: string;
-}
+  id: string;
+  description: string;
+  relationship: string;
+  user: UserResponse;
+  userWhoRecommended: string;
+};

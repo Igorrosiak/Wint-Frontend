@@ -12,7 +12,6 @@ export type UserResponse = {
   name: string;
   username: string;
   email: string;
-  password: string;
   birthDate: string;
   presentation?: string;
   githubLink?: string;

@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
-import { PropsId } from "../../../types/propsId";
-import { Work } from "../../../types/work";
+import { PropsProfileComponents } from "../../../types/propsProfileComponents";
+import { Work as WorkType } from "../../../types/work";
+import getWorksByUserId from "../../../services/work/getWorksByUserId";
+import { useFetch } from "../../../hooks";
 
-const Works = ({userId}: PropsId) => {
-  const works = [
+const Works = ({id}: PropsProfileComponents) => {
+  const fetchWorks = useMemo(() => {
+    return () => getWorksByUserId(id);
+  }, [id]);
+
+  const { data: works, loading, error } = useFetch<WorkType[]>(fetchWorks, [fetchWorks]);
+
+  /* const works = [
     {
       id: "asoijfoisfjio",
       role: "Fullstack Developer",
@@ -31,9 +39,15 @@ const Works = ({userId}: PropsId) => {
         "Utilização do padrão Spring por todo projeto",
       ],
     },
-  ];
+  ]; */
 
-  const [selectedWork, setSelectedWork] = useState<Work>();
+  const [selectedWork, setSelectedWork] = useState<WorkType>();
+
+  useEffect(() => {
+    if (works && works.length > 0 && !selectedWork) {
+      setSelectedWork(works[0]);
+    }
+  }, [works, selectedWork]);
 
   return (
     <section id="works" className="min-h-[60vh] flex items-center justify-center py-12 bg-[#FBFBFB]">
@@ -43,8 +57,10 @@ const Works = ({userId}: PropsId) => {
           <h1 className="my-4 text-5xl text-start font-bold max-md:text-4xl max-lg:text-center">
             Experiências Profissionais
           </h1>
+          {loading && <h3>Carregando experiencias...</h3>}
+          {error && <h3 className="text-red-500">{error.message}</h3>}
           <div className="works-list w-[80%]">
-            {works.length > 0 &&
+            {works && works.length > 0 &&
               works.map((work, index) => {
                 return (
                   <div

@@ -1,4 +1,11 @@
+import { UserResponse } from "./user";
+
 export type Blog = {
-  _id: string;
+  id: string;
   name: string;
-}
+  description: string;
+  content: string;
+  date: string;
+  image: string;
+  user: UserResponse;
+};

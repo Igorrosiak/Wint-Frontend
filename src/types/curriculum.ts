@@ -1,4 +1,9 @@
+import { UserResponse } from "./user";
+
 export type Curriculum = {
-  _id: string;
+  id: string;
   name: string;
-}
+  tag: string;
+  image: string;
+  user: UserResponse;
+};

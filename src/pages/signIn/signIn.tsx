@@ -2,10 +2,8 @@ import { useState } from "react";
 import Swal from "sweetalert2";
 import postLogin from "../../services/auth/postLogin";
 import wintLogo from "../../assets/wintLogo.png";
-import { useCookies } from "react-cookie";
 
 const SignIn = () => {
-  const [cookies, setCookie] = useCookies(["token"]);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
 
@@ -34,8 +32,8 @@ const SignIn = () => {
 
     if (userLogged.accessToken && userLogged.refreshToken && userLogged.user) {
       localStorage.setItem("refreshToken", userLogged.refreshToken);
-      localStorage.setItem("username", userLogged.user.username);
-      localStorage.setItem("userLogged", "true");
+      localStorage.setItem("user", JSON.stringify(userLogged.user));
+      localStorage.setItem("loggedStatus", "true");
       window.location.assign(`/profile/${userLogged.user.username}`);
       // setCookie('token', userLogged.accessToken, { path: '/' });
     } else {

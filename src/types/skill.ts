@@ -1,4 +1,10 @@
+import { IconType } from "react-icons";
+import { UserResponse } from "./user";
+
 export type Skill = {
-  _id: string;
+  id: string;
   name: string;
-}
+  description: string;
+  icon: IconType;
+  user: UserResponse;
+};
