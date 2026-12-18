@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import Header from "../../components/header/header";
 import getPostsFeed from "../../services/post/getPostsFeed";
 import getPosts from "../../services/post/getPosts";

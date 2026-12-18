@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useMutation, useFetch } from "../../../hooks";
 import getPostsByUserId from "../../../services/post/getPostsByUserId";
 import postPost from "../../../services/post/postPost";

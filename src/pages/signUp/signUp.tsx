@@ -3,7 +3,7 @@ import Swal from "sweetalert2";
 import moment from "moment";
 import postUser from "../../services/user/postUser";
 import wintLogo from "../../assets/wintLogo.png";
-import "./signUp.scss";
+import "./signUp.css";
 
 const SignUp = () => {
   const [name, setName] = useState<string>("");

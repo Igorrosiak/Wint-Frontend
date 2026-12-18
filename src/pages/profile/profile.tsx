@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { UserResponse } from "../../types/user";
 import getUserByUsername from "../../services/user/getUserByUsername";
 import logoWint from "../../assets/wintLogo.svg";
