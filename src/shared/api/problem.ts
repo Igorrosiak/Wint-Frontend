@@ -30,9 +30,18 @@ export function unwrap<T>({ data, error, response }: FetchResult<T>): T {
   throw new ApiError({ ...problem, status: response.status });
 }
 
+const messagesByStatus: Record<number, string> = {
+  413: "O arquivo é grande demais (máximo de 5 MB).",
+  429: "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.",
+};
+
+/** A message for the user, in Portuguese. Server errors never leak technical details. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
-    return error.message;
+    if (error.status >= 500) {
+      return "O servidor não conseguiu responder. Tente novamente em instantes.";
+    }
+    return messagesByStatus[error.status] ?? error.message;
   }
-  return "Algo deu errado. Tente novamente em instantes.";
+  return "Algo deu errado. Verifique sua conexão e tente novamente.";
 }

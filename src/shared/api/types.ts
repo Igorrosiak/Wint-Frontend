@@ -2,26 +2,25 @@ import type { components } from "./schema.gen";
 
 type Schemas = components["schemas"];
 
-/**
- * The API does not publish nullability yet, so the generated response types claim every
- * field is present. These aliases restore the fields that can actually be null.
- */
-type WithNullable<T, K extends keyof T> = Omit<T, K> & { [P in K]: T[P] | null };
-
-export type SocialLinks = { [K in keyof Schemas["SocialLinksView"]]: string | null };
-export type UserAccount = Omit<WithNullable<Schemas["UserAccount"], "birthDate" | "presentation">, "links"> & {
-  links: SocialLinks;
-};
-export type UserProfile = Omit<WithNullable<Schemas["UserProfile"], "presentation">, "links"> & {
-  links: SocialLinks;
-};
+// Domain names for the generated contract types. Nullability comes from the API itself.
+export type SocialLinks = Schemas["SocialLinksView"];
+export type UserAccount = Schemas["UserAccount"];
+export type UserProfile = Schemas["UserProfile"];
 export type UserSummary = Schemas["UserSummary"];
 export type Skill = Schemas["SkillResponse"];
 export type PortfolioItem = Schemas["CurriculumResponse"];
-export type Work = WithNullable<Schemas["WorkResponse"], "endDate">;
-export type BlogSummary = WithNullable<Schemas["BlogSummary"], "image">;
-export type BlogPost = WithNullable<Schemas["BlogResponse"], "image">;
-export type Recommendation = Omit<Schemas["RecommendationResponse"], "author"> & { author: UserSummary | null };
+export type Work = Schemas["WorkResponse"];
+export type BlogSummary = Schemas["BlogSummary"];
+export type BlogPost = Schemas["BlogResponse"];
+export type Recommendation = Schemas["RecommendationResponse"];
+export type Post = Schemas["PostView"];
+export type Comment = Schemas["CommentView"];
+export type LikeState = Schemas["LikeState"];
+export type FollowStats = Schemas["FollowStats"];
+export type TokenResponse = Schemas["TokenResponse"];
+
+/** One page of a cursor-paginated list: send `nextCursor` back as `cursor`; null on the last page. */
+export type CursorPage<T> = { items: T[]; nextCursor: string | null };
 
 export type SkillInput = Schemas["SkillRequest"];
 export type PortfolioItemInput = Schemas["CurriculumRequest"];
@@ -31,4 +30,5 @@ export type RecommendationInput = Schemas["RecommendationRequest"];
 export type ProfileInput = Schemas["UpdateProfileRequest"];
 export type RegisterInput = Schemas["RegisterUserRequest"];
 export type LoginInput = Schemas["LoginRequest"];
-export type TokenResponse = Omit<Schemas["TokenResponse"], "user"> & { user: UserAccount };
+export type PostInput = Schemas["PostRequest"];
+export type CommentInput = Schemas["CommentRequest"];
