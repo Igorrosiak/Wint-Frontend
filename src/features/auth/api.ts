@@ -1,4 +1,5 @@
 import { api } from "../../shared/api/client";
+import { csrfHeaders } from "../../shared/api/csrf";
 import { unwrap } from "../../shared/api/problem";
 import { sessionStore } from "../../shared/api/session";
 import type { LoginInput, RegisterInput, TokenResponse } from "../../shared/api/types";
@@ -15,6 +16,6 @@ export async function register(input: RegisterInput): Promise<TokenResponse> {
 }
 
 export async function logout(): Promise<void> {
-  await api.POST("/api/v1/auth/logout");
+  await api.POST("/api/v1/auth/logout", { headers: csrfHeaders() });
   sessionStore.signOut();
 }

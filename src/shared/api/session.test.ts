@@ -20,6 +20,20 @@ describe("sessionStore.refresh", () => {
     expect(sessionStore.getSnapshot()).toEqual({ status: "authenticated", user: ada });
   });
 
+  it("proves the request comes from our origin with the CSRF token", async () => {
+    document.cookie = "XSRF-TOKEN=csrf-123";
+    let header: string | null = null;
+    server.use(http.post(`${API}/auth/refresh`, ({ request }) => {
+      header = request.headers.get("X-XSRF-TOKEN");
+      return HttpResponse.json(tokenFor(ada));
+    }));
+
+    await sessionStore.refresh();
+
+    expect(header).toBe("csrf-123");
+    document.cookie = "XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  });
+
   it("signs out when the refresh cookie is rejected", async () => {
     sessionStore.signIn(tokenFor(ada));
     server.use(http.post(`${API}/auth/refresh`, () => problem(401, "Refresh token expired")));

@@ -58,6 +58,7 @@ sequenceDiagram
 
 - The access token lives **only in memory**, and the refresh token only in an `HttpOnly` cookie, so neither is readable through `localStorage` or by injected scripts. The legacy app stored the refresh token in `localStorage` and logged the bearer token to the console.
 - A reload restores the session through the cookie, which also fixes the legacy bug where requests after a reload went out without a token.
+- Refresh and logout, the two requests authenticated by the cookie, echo the API's `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header (double-submit CSRF protection).
 - Concurrent 401s share **one** refresh request (`refreshInFlight`). The API rotates refresh tokens and treats reuse as theft, so parallel refreshes would sign the user out.
 - The session is a tiny external store read with `useSyncExternalStore`, which keeps it readable outside React (the HTTP client) without a context re-render cascade.
 

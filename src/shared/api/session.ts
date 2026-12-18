@@ -1,3 +1,4 @@
+import { csrfHeaders } from "./csrf";
 import type { TokenResponse, UserAccount } from "./types";
 
 export type Session =
@@ -50,7 +51,7 @@ export const sessionStore = {
    * request: the API rotates refresh tokens and treats a reused one as theft.
    */
   refresh(): Promise<boolean> {
-    refreshInFlight ??= fetch(REFRESH_URL, { method: "POST", credentials: "same-origin" })
+    refreshInFlight ??= fetch(REFRESH_URL, { method: "POST", credentials: "same-origin", headers: csrfHeaders() })
       .then(async (response) => {
         if (!response.ok) {
           sessionStore.signOut();
