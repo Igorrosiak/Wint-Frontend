@@ -1,19 +1,15 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./app/App";
 import "./index.css";
-import Controller from "./controller";
-import ReactDOM from "react-dom/client";
-import { AuthProvider } from "./contexts/auth";
-import { UserProvider } from "./contexts/user";
 
+const root = document.getElementById("root");
+if (!root) {
+  throw new Error("Missing #root element");
+}
 
-const root = ReactDOM.createRoot(
-  document.getElementById("root") as HTMLElement
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );
-root.render(
-  <AuthProvider>
-    <UserProvider>
-      <Controller />
-    </UserProvider>
-  </AuthProvider>
-);
-
-

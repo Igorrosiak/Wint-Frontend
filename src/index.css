@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Design tokens: brand colors live here, not as hex values scattered in components. */
+@theme {
+  --color-brand-900: #1b0d57;
+  --color-brand-700: #2c1586;
+  --color-brand-600: #4d3a99;
+  --color-brand-500: #652ebe;
+  --color-brand-50: #f3effc;
+  --color-ink-900: #222222;
+  --color-ink-700: #383838;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
   overflow-x: hidden;
 }
