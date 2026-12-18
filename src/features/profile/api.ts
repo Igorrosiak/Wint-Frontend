@@ -1,0 +1,92 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../../shared/api/client";
+import { unwrap } from "../../shared/api/problem";
+import { sessionStore } from "../../shared/api/session";
+import type {
+  BlogInput, BlogSummary, PortfolioItem, PortfolioItemInput, ProfileInput, Recommendation,
+  RecommendationInput, Skill, SkillInput, UserAccount, UserProfile, Work, WorkInput,
+} from "../../shared/api/types";
+
+const path = (userId: string) => ({ params: { path: { userId } } });
+const byId = (id: string) => ({ params: { path: { id } } });
+
+export const profileKeys = {
+  profile: (username: string) => ["profile", username] as const,
+  section: (userId: string, section: string) => ["users", userId, section] as const,
+};
+
+export function useProfile(username: string) {
+  return useQuery({
+    queryKey: profileKeys.profile(username),
+    queryFn: async () => unwrap(await api.GET("/api/v1/users/{username}", { params: { path: { username } } })) as UserProfile,
+  });
+}
+
+export function useUpdateProfile(username: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: ProfileInput) => unwrap(await api.PUT("/api/v1/users/me", { body })) as UserAccount,
+    onSuccess: (account) => {
+      sessionStore.updateUser(account);
+      void queryClient.invalidateQueries({ queryKey: profileKeys.profile(username) });
+    },
+  });
+}
+
+/** Read and write operations of one profile section, wired to the query cache. */
+function sectionHooks<T, Input>(section: string, ops: {
+  list: (userId: string) => Promise<T[]>;
+  create: (input: Input) => Promise<unknown>;
+  remove: (id: string) => Promise<unknown>;
+}) {
+  const useList = (userId: string) =>
+    useQuery({ queryKey: profileKeys.section(userId, section), queryFn: () => ops.list(userId) });
+
+  const useWrite = <V>(userId: string, write: (value: V) => Promise<unknown>) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+      mutationFn: write,
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.section(userId, section) }),
+    });
+  };
+
+  return {
+    useList,
+    useCreate: (userId: string) => useWrite<Input>(userId, ops.create),
+    useRemove: (userId: string) => useWrite<string>(userId, ops.remove),
+  };
+}
+
+export const skills = sectionHooks<Skill, SkillInput>("skills", {
+  list: async (userId) => unwrap(await api.GET("/api/v1/users/{userId}/skills", path(userId))),
+  create: async (body) => unwrap(await api.POST("/api/v1/skills", { body })),
+  remove: async (id) => unwrap(await api.DELETE("/api/v1/skills/{id}", byId(id))),
+});
+
+export const portfolio = sectionHooks<PortfolioItem, PortfolioItemInput>("curriculums", {
+  list: async (userId) => unwrap(await api.GET("/api/v1/users/{userId}/curriculums", path(userId))),
+  create: async (body) => unwrap(await api.POST("/api/v1/curriculums", { body })),
+  remove: async (id) => unwrap(await api.DELETE("/api/v1/curriculums/{id}", byId(id))),
+});
+
+export const works = sectionHooks<Work, WorkInput>("works", {
+  list: async (userId) => unwrap(await api.GET("/api/v1/users/{userId}/works", path(userId))) as Work[],
+  create: async (body) => unwrap(await api.POST("/api/v1/works", { body })),
+  remove: async (id) => unwrap(await api.DELETE("/api/v1/works/{id}", byId(id))),
+});
+
+export const blogs = sectionHooks<BlogSummary, BlogInput>("blogs", {
+  list: async (userId) => unwrap(await api.GET("/api/v1/users/{userId}/blogs", path(userId))) as BlogSummary[],
+  create: async (body) => unwrap(await api.POST("/api/v1/blogs", { body })),
+  remove: async (id) => unwrap(await api.DELETE("/api/v1/blogs/{id}", byId(id))),
+});
+
+/** Recommendations are written about the profile owner by someone else. */
+export function recommendationsFor(recipientId: string) {
+  return sectionHooks<Recommendation, RecommendationInput>("recommendations", {
+    list: async (userId) =>
+      unwrap(await api.GET("/api/v1/users/{userId}/recommendations", path(userId))) as Recommendation[],
+    create: async (body) => unwrap(await api.POST("/api/v1/users/{userId}/recommendations", { ...path(recipientId), body })),
+    remove: async (id) => unwrap(await api.DELETE("/api/v1/recommendations/{id}", byId(id))),
+  });
+}

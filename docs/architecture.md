@@ -1,0 +1,71 @@
+# Architecture
+
+Single-page app: React 19, TypeScript 5.9 (strict), Vite 8, React Router 8, TanStack Query 5, React Hook Form + Zod, Tailwind CSS 4. Tested with Vitest, Testing Library and MSW.
+
+## Structure
+
+```
+src/
+├── app/                 shell: providers, route table, layout, header, 404
+├── features/
+│   ├── auth/            sign in/up pages, session gate, logout
+│   ├── profile/         profile page, its five sections, forms, data hooks
+│   └── blog/            article page
+├── shared/
+│   ├── api/             generated contract types, HTTP client, session store, errors
+│   ├── lib/             formatting and form helpers
+│   └── ui/              design-system primitives (Button, TextField, Modal, Section...)
+└── test/                MSW server, fixtures, render helper
+```
+
+Dependencies point one way: `app → features → shared`. A feature exposes itself through `index.ts` (hooks and components other code may use) and `pages.ts` (route components, loaded lazily). Both are enforced by dependency-cruiser; see [rules](architecture-rules.md).
+
+## API contract
+
+```mermaid
+flowchart LR
+    API[Wint-API] -->|/v3/api-docs| SPEC[openapi/wint-api.json]
+    SPEC -->|openapi-typescript| GEN[shared/api/schema.gen.ts]
+    GEN --> CLIENT[openapi-fetch client]
+    CLIENT --> HOOKS[feature api.ts hooks]
+```
+
+The OpenAPI spec is committed, and the TypeScript types are generated from it. Calling an endpoint that doesn't exist, or sending the wrong body, is a compile error. The legacy app called about 20 endpoints that never existed (BUG-11). CI regenerates the types and fails if they drift from the committed spec.
+
+Generating the client already surfaced two contract defects in the API, both fixed there: the authenticated user's id was published as a query parameter, and response fields were published as optional.
+
+## Data flow
+
+- **Server state** lives in TanStack Query. Keys: `["profile", username]` and `["users", userId, section]`. Mutations invalidate exactly the section they change.
+- **Each feature's `api.ts`** is the only code that calls the HTTP client (rule F2). Components consume hooks.
+- **Errors** come back as RFC 9457 Problem Details and become `ApiError`. Field errors are mapped straight onto the form fields (`applyServerErrors`).
+- **Client errors are not retried** (4xx); network and 5xx are retried twice.
+
+## Session
+
+```mermaid
+sequenceDiagram
+    participant App as SessionGate
+    participant S as sessionStore
+    participant API
+    App->>S: refresh() on start
+    S->>API: POST /auth/refresh (HttpOnly cookie)
+    API-->>S: accessToken + user
+    Note over S: token kept in memory only
+    App->>App: render routes
+    Note over S,API: on 401: one shared refresh, then retry
+```
+
+- The access token lives **only in memory**, and the refresh token only in an `HttpOnly` cookie, so neither is readable through `localStorage` or by injected scripts. The legacy app stored the refresh token in `localStorage` and logged the bearer token to the console.
+- A reload restores the session through the cookie, which also fixes the legacy bug where requests after a reload went out without a token.
+- Refresh and logout, the two requests authenticated by the cookie, echo the API's `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header (double-submit CSRF protection).
+- Concurrent 401s share **one** refresh request (`refreshInFlight`). The API rotates refresh tokens and treats reuse as theft, so parallel refreshes would sign the user out.
+- The session is a tiny external store read with `useSyncExternalStore`, which keeps it readable outside React (the HTTP client) without a context re-render cascade.
+
+## Performance
+
+Each page is its own chunk (`React.lazy`). Form libraries (Zod, React Hook Form) load only with the pages that use them. The initial bundle is about 110 kB gzip.
+
+## Delivery
+
+The Docker image builds the app and serves it with nginx: SPA fallback, immutable caching for hashed assets, security headers, and a same-origin `/api` reverse proxy configured by `API_URL`.
