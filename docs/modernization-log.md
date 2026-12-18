@@ -27,5 +27,5 @@ Status: ✅ resolved · 🟡 partially resolved · ⏳ planned
 | — | Dead code (`utils/transition` imported missing files) | ✅ | Removed; orphan modules fail the build |
 | — | Accessibility: clickable icons and divs, no labels | ✅ | Real links and buttons, labelled inputs, native `<dialog>`, `aria-invalid` |
 | — | No tests | ✅ | 33 tests (Vitest + Testing Library + MSW), ~91% line coverage |
-| — | Feed, posts, likes and follow were frontend-only mocks over `localStorage` | ⏳ | Removed from the UI; to be rebuilt on real API endpoints |
-| — | Profile photo is a static image | ⏳ | Needs upload support in the API |
+| — | Feed, posts, likes and follow were frontend-only mocks over `localStorage` | ✅ | Rebuilt on real API endpoints: cursor-paginated feed with infinite scroll, optimistic likes and follows, comments, people search |
+| — | Profile photo is a static image | ✅ | Photo upload (JPEG/PNG up to 5 MB, checked before sending); initials avatar when there is none |
