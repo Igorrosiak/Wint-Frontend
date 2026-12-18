@@ -5,6 +5,7 @@ import { useSession } from "../auth";
 import { useProfile } from "./api";
 import { BlogsSection } from "./components/BlogsSection";
 import { HeroBanner } from "./components/HeroBanner";
+import { PostsSection } from "./components/PostsSection";
 import { PortfolioSection } from "./components/PortfolioSection";
 import { RecommendationsSection } from "./components/RecommendationsSection";
 import { SkillsSection } from "./components/SkillsSection";
@@ -34,7 +35,8 @@ export function ProfilePage() {
 
   return (
     <main>
-      <HeroBanner profile={profile} isOwner={sectionProps.isOwner} />
+      <HeroBanner profile={profile} isOwner={sectionProps.isOwner} signedIn={viewerId !== null} />
+      <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
       <SkillsSection {...sectionProps} />
       <PortfolioSection {...sectionProps} />
       <WorksSection {...sectionProps} />

@@ -6,14 +6,19 @@ import { ada } from "../test/fixtures";
 import { renderRoute } from "../test/render";
 
 describe("app routes", () => {
-  it("sends visitors from the home page to sign in", async () => {
+  it("opens the feed from the home page", async () => {
     const { router } = renderRoute("/");
-    await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/feed"));
   });
 
-  it("sends signed-in users from the home page to their profile", async () => {
-    const { router } = renderRoute("/", ada);
-    await waitFor(() => expect(router.state.location.pathname).toBe("/profile/ada"));
+  it("finds people from the header search", async () => {
+    const { router } = renderRoute("/feed", ada);
+
+    await userEvent.type(await screen.findByRole("combobox", { name: "Buscar pessoas" }), "gra");
+    expect(await screen.findByRole("option", { name: /Grace Hopper/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/profile/grace"));
   });
 
   it("shows a 404 page for unknown routes", async () => {
