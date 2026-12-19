@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
-import { useSession } from "../features/auth";
+import { EmailVerificationBanner, useSession } from "../features/auth";
 import { liveEvents } from "../shared/api/live";
 import { Toaster } from "../shared/ui/Toaster";
 import { Header } from "./Header";
@@ -21,6 +21,7 @@ export function AppLayout() {
   return (
     <>
       <Header />
+      <EmailVerificationBanner />
       <Suspense fallback={<p className="p-10 text-gray-500">Carregando...</p>}>
         <Outlet />
       </Suspense>

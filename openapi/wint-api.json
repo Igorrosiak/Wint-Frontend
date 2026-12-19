@@ -406,6 +406,13 @@
         }
       }
     },
+    "/api/v1/users/me/email-verification": {
+      "post": {
+        "tags": ["account-email-controller"],
+        "operationId": "resendVerification",
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
     "/api/v1/skills": {
       "post": {
         "tags": ["skill-controller"],
@@ -541,6 +548,28 @@
         }
       }
     },
+    "/api/v1/auth/password-reset": {
+      "post": {
+        "tags": ["account-email-controller"],
+        "operationId": "requestPasswordReset",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PasswordResetRequest" } } },
+          "required": true
+        },
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/api/v1/auth/password-reset/confirm": {
+      "post": {
+        "tags": ["account-email-controller"],
+        "operationId": "resetPassword",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NewPasswordRequest" } } },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "tags": ["auth-controller"],
@@ -563,6 +592,17 @@
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/TokenResponse" } } }
           }
         }
+      }
+    },
+    "/api/v1/auth/email-verification/confirm": {
+      "post": {
+        "tags": ["account-email-controller"],
+        "operationId": "verifyEmail",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VerifyEmailRequest" } } },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/api/v1/users/{username}": {
@@ -926,9 +966,20 @@
           "birthDate": { "type": ["string", "null"], "format": "date" },
           "presentation": { "type": ["string", "null"] },
           "links": { "$ref": "#/components/schemas/SocialLinksView" },
-          "avatarUrl": { "type": ["string", "null"] }
+          "avatarUrl": { "type": ["string", "null"] },
+          "emailVerified": { "type": "boolean" }
         },
-        "required": ["avatarUrl", "birthDate", "email", "id", "links", "name", "presentation", "username"]
+        "required": [
+          "avatarUrl",
+          "birthDate",
+          "email",
+          "emailVerified",
+          "id",
+          "links",
+          "name",
+          "presentation",
+          "username"
+        ]
       },
       "ChangePasswordRequest": {
         "type": "object",
@@ -1096,6 +1147,19 @@
         },
         "required": ["accessToken", "expiresIn", "tokenType", "user"]
       },
+      "PasswordResetRequest": {
+        "type": "object",
+        "properties": { "email": { "type": "string", "format": "email", "minLength": 1 } },
+        "required": ["email"]
+      },
+      "NewPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "minLength": 1 },
+          "newPassword": { "type": "string", "maxLength": 72, "minLength": 8 }
+        },
+        "required": ["newPassword", "token"]
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -1103,6 +1167,11 @@
           "password": { "type": "string", "minLength": 1 }
         },
         "required": ["email", "password"]
+      },
+      "VerifyEmailRequest": {
+        "type": "object",
+        "properties": { "token": { "type": "string", "minLength": 1 } },
+        "required": ["token"]
       },
       "Pageable": {
         "type": "object",

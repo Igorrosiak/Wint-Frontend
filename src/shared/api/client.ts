@@ -29,4 +29,6 @@ export async function authFetch(request: Request): Promise<Response> {
 export const api = createClient<paths>({
   baseUrl: window.location.origin,
   fetch: authFetch,
+  // The UI is in Portuguese, so API messages and the emails it sends follow the UI, not the browser.
+  headers: { "Accept-Language": "pt-BR" },
 });

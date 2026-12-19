@@ -13,11 +13,19 @@ const NotificationsPage = lazy(() =>
   import("../features/notifications/pages").then((m) => ({ default: m.NotificationsPage })));
 const SignInPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignUpPage })));
+const ForgotPasswordPage = lazy(() =>
+  import("../features/auth/pages").then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() =>
+  import("../features/auth/pages").then((m) => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.VerifyEmailPage })));
 
 export const routes = [
   { path: "/", element: <HomeRedirect /> },
   { path: "/login", element: <Suspense><SignInPage /></Suspense> },
   { path: "/signup", element: <Suspense><SignUpPage /></Suspense> },
+  { path: "/forgot-password", element: <Suspense><ForgotPasswordPage /></Suspense> },
+  { path: "/reset-password", element: <Suspense><ResetPasswordPage /></Suspense> },
+  { path: "/verify-email", element: <Suspense><VerifyEmailPage /></Suspense> },
   {
     element: <AppLayout />,
     children: [

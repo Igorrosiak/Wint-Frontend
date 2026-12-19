@@ -9,6 +9,8 @@ npm run dev        # http://localhost:5173, /api proxied to http://localhost:808
 
 The proxy keeps the browser on a single origin, so the `HttpOnly` refresh cookie works with no CORS configuration.
 
+Emails the API sends (password reset, email verification) are caught by Mailpit: open http://localhost:8025 and click the link.
+
 ## Tests
 
 ```bash

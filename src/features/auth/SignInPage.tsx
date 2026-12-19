@@ -34,6 +34,9 @@ export function SignInPage() {
           error={formState.errors.email?.message} {...register("email")} />
         <TextField tone="dark" label="Senha" type="password" autoComplete="current-password"
           error={formState.errors.password?.message} {...register("password")} />
+        <Link to="/forgot-password" className="-mt-2 self-end text-sm text-gray-300 hover:text-white">
+          Esqueceu a senha?
+        </Link>
         {formError && <p role="alert" className="text-red-400">{formError}</p>}
         <Button type="submit" variant="primary" loading={formState.isSubmitting} className="bg-brand-500 py-3 text-lg">
           Entrar
