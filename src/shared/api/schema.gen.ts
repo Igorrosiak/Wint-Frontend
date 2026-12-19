@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["markAllRead"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculums/{id}": {
         parameters: {
             query?: never;
@@ -516,6 +532,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live events (Server-Sent Events)
+         * @description Events: "ready" when connected, "notification" (LiveNotification), "post" (LivePost: someone you follow published), "read" (UnreadCount: notifications were read in another tab). The stream ends after 15 minutes, the access token's lifetime: reconnect with a fresh token.
+         */
+        get: operations["stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["unread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media/{key}": {
         parameters: {
             query?: never;
@@ -810,8 +878,40 @@ export interface components {
             /** Format: date-time */
             publishedAt: string;
         };
+        LiveNotification: {
+            notification: components["schemas"]["NotificationView"];
+            /** Format: int64 */
+            unreadCount: number;
+        };
+        NotificationView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "POST_LIKED" | "POST_COMMENTED" | "USER_FOLLOWED";
+            actor: components["schemas"]["UserSummary"];
+            /** Format: uuid */
+            postId: string | null;
+            excerpt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            read: boolean;
+        };
+        LivePost: {
+            /** Format: uuid */
+            postId: string;
+            /** Format: uuid */
+            authorId: string;
+        };
+        UnreadCount: {
+            /** Format: int64 */
+            count: number;
+        };
         CursorPageCommentView: {
             items: components["schemas"]["CommentView"][];
+            nextCursor: string | null;
+        };
+        CursorPageNotificationView: {
+            items: components["schemas"]["NotificationView"][];
             nextCursor: string | null;
         };
     };
@@ -1241,6 +1341,24 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["LikeState"];
                 };
+            };
+        };
+    };
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1938,6 +2056,69 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserSummary"][];
+                };
+            };
+        };
+    };
+    stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["LiveNotification"] | components["schemas"]["LivePost"] | components["schemas"]["UnreadCount"];
+                };
+            };
+        };
+    };
+    inbox: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageNotificationView"];
+                };
+            };
+        };
+    };
+    unread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadCount"];
                 };
             };
         };
