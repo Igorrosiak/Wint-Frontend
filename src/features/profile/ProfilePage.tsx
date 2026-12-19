@@ -1,4 +1,5 @@
-import { useParams } from "react-router";
+import { useEffect } from "react";
+import { useLocation, useParams } from "react-router";
 import { ApiError } from "../../shared/api/problem";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useSession } from "../auth";
@@ -6,15 +7,25 @@ import { useProfile } from "./api";
 import { BlogsSection } from "./components/BlogsSection";
 import { HeroBanner } from "./components/HeroBanner";
 import { PostsSection } from "./components/PostsSection";
+import { ProfileCompleteness } from "./components/ProfileCompleteness";
 import { PortfolioSection } from "./components/PortfolioSection";
 import { RecommendationsSection } from "./components/RecommendationsSection";
 import { SkillsSection } from "./components/SkillsSection";
 import { WorksSection } from "./components/WorksSection";
 
+/** A link such as /profile/ada#skills arrives before the sections exist; scroll once they do. */
+function useScrollToHash(ready: boolean) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (ready && hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ behavior: "smooth" });
+  }, [ready, hash]);
+}
+
 export function ProfilePage() {
   const { username = "" } = useParams();
   const session = useSession();
   const { data: profile, isPending, error } = useProfile(username);
+  useScrollToHash(profile !== undefined);
 
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -36,6 +47,7 @@ export function ProfilePage() {
   return (
     <main>
       <HeroBanner profile={profile} isOwner={sectionProps.isOwner} signedIn={viewerId !== null} />
+      {sectionProps.isOwner && <ProfileCompleteness profile={profile} />}
       <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
       <SkillsSection {...sectionProps} />
       <PortfolioSection {...sectionProps} />

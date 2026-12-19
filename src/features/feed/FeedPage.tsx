@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { useSession } from "../auth";
 import { WhoToFollow } from "../network";
+import { ProfileCompletenessCard } from "../profile";
 import { Composer } from "./components/Composer";
 import { NewPostsBanner } from "./components/NewPostsBanner";
 import { PostList } from "./components/PostList";
@@ -41,6 +42,7 @@ export function FeedPage() {
           empty={<EmptyFeed following={tab === "following"} />} />
       </div>
       <aside className="hidden flex-col gap-4 lg:flex">
+        {signedIn && <ProfileCompletenessCard user={session.user} />}
         {signedIn ? <WhoToFollow /> : <SignInCard />}
       </aside>
     </main>
