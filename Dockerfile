@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.31-alpine
 # The official image renders /etc/nginx/templates/*.template with the container's env vars.
 ENV API_URL=http://api:8080
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
