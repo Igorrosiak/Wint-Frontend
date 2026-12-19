@@ -31,11 +31,11 @@ export function usePosts(scope: FeedScope, enabled = true) {
 }
 
 /** Polls the newest post every minute so the feed can offer "new posts" without moving the reader. */
-export function useNewestPostId(scope: FeedScope, enabled: boolean) {
+export function useNewestPostId(scope: FeedScope, enabled: boolean, refetchInterval: number | false) {
   return useQuery({
     queryKey: postKeys.head(scope),
     queryFn: async () => (await fetchPosts(scope, undefined, 1)).items[0]?.id ?? null,
-    refetchInterval: 60_000,
+    refetchInterval,
     enabled,
   });
 }

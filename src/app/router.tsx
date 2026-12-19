@@ -9,6 +9,8 @@ const ProfilePage = lazy(() => import("../features/profile/pages").then((m) => (
 const BlogPostPage = lazy(() => import("../features/blog/pages").then((m) => ({ default: m.BlogPostPage })));
 const FeedPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.FeedPage })));
 const PostPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.PostPage })));
+const NotificationsPage = lazy(() =>
+  import("../features/notifications/pages").then((m) => ({ default: m.NotificationsPage })));
 const SignInPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignUpPage })));
 
@@ -21,6 +23,7 @@ export const routes = [
     children: [
       { path: "/feed", element: <FeedPage /> },
       { path: "/posts/:id", element: <PostPage /> },
+      { path: "/notifications", element: <NotificationsPage /> },
       { path: "/profile/:username", element: <ProfilePage /> },
       { path: "/blog/:id", element: <BlogPostPage /> },
       { path: "*", element: <NotFoundPage /> },

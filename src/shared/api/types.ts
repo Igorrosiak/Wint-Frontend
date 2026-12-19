@@ -18,6 +18,16 @@ export type Comment = Schemas["CommentView"];
 export type LikeState = Schemas["LikeState"];
 export type FollowStats = Schemas["FollowStats"];
 export type TokenResponse = Schemas["TokenResponse"];
+export type Notification = Schemas["NotificationView"];
+export type UnreadCount = Schemas["UnreadCount"];
+
+/** Payloads of the live event stream (GET /api/v1/stream), by event name. */
+export type LiveEventMap = {
+  ready: Record<string, never>;
+  notification: Schemas["LiveNotification"];
+  post: Schemas["LivePost"];
+  read: Schemas["UnreadCount"];
+};
 
 /** One page of a cursor-paginated list: send `nextCursor` back as `cursor`; null on the last page. */
 export type CursorPage<T> = { items: T[]; nextCursor: string | null };

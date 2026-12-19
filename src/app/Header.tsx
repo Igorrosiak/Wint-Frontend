@@ -1,6 +1,7 @@
 import { FaHome } from "react-icons/fa";
 import { Link, NavLink, useNavigate } from "react-router";
 import { logout, useSession } from "../features/auth";
+import { NotificationBell } from "../features/notifications";
 import { UserSearch } from "../features/search";
 import { Avatar } from "../shared/ui/Avatar";
 import { Button } from "../shared/ui/Button";
@@ -26,6 +27,7 @@ export function Header() {
         </NavLink>
         {session.status === "authenticated" ? (
           <div className="flex items-center gap-2">
+            <NotificationBell />
             <Link to={`/profile/${session.user.username}`} aria-label="Meu perfil" title="Meu perfil">
               <Avatar name={session.user.name} url={session.user.avatarUrl} size="sm" />
             </Link>

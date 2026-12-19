@@ -1,5 +1,5 @@
 import type {
-  BlogPost, Comment, CursorPage, Post, Recommendation, Skill, TokenResponse, UserAccount, UserProfile, Work,
+  BlogPost, Comment, CursorPage, Notification, Post, Recommendation, Skill, TokenResponse, UserAccount, UserProfile, Work,
 } from "../shared/api/types";
 
 export const ada: UserAccount = {
@@ -61,3 +61,8 @@ export const commentBy = (author: UserAccount, postKey: string, n: number): Comm
 });
 
 export const pageOf = <T>(items: T[], nextCursor: string | null = null): CursorPage<T> => ({ items, nextCursor });
+
+export const notificationFrom = (actor: UserAccount, type: Notification["type"], n: number, read = false): Notification => ({
+  id: `n${n}`, type, actor: authorOf(actor), postId: type === "USER_FOLLOWED" ? null : postId(1),
+  excerpt: type === "USER_FOLLOWED" ? null : `Excerpt ${n}`, createdAt: "2026-12-18T11:00:00Z", read,
+});

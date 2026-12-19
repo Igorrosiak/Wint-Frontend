@@ -250,6 +250,13 @@
         }
       }
     },
+    "/api/v1/notifications/read": {
+      "put": {
+        "tags": ["notification-controller"],
+        "operationId": "markAllRead",
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/v1/curriculums/{id}": {
       "put": {
         "tags": ["curriculum-controller"],
@@ -742,6 +749,63 @@
         }
       }
     },
+    "/api/v1/stream": {
+      "get": {
+        "tags": ["notification-controller"],
+        "summary": "Live events (Server-Sent Events)",
+        "description": "Events: \"ready\" when connected, \"notification\" (LiveNotification), \"post\" (LivePost: someone you follow published), \"read\" (UnreadCount: notifications were read in another tab). The stream ends after 15 minutes, the access token's lifetime: reconnect with a fresh token.",
+        "operationId": "stream",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/LiveNotification" },
+                    { "$ref": "#/components/schemas/LivePost" },
+                    { "$ref": "#/components/schemas/UnreadCount" }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": ["notification-controller"],
+        "operationId": "inbox",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageNotificationView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/unread-count": {
+      "get": {
+        "tags": ["notification-controller"],
+        "operationId": "unread",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UnreadCount" } } }
+          }
+        }
+      }
+    },
     "/api/v1/media/{key}": {
       "get": {
         "tags": ["media-controller"],
@@ -1116,10 +1180,52 @@
         },
         "required": ["description", "id", "image", "ownerId", "publishedAt", "title"]
       },
+      "LiveNotification": {
+        "type": "object",
+        "properties": {
+          "notification": { "$ref": "#/components/schemas/NotificationView" },
+          "unreadCount": { "type": "integer", "format": "int64" }
+        },
+        "required": ["notification", "unreadCount"]
+      },
+      "NotificationView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "type": { "type": "string", "enum": ["POST_LIKED", "POST_COMMENTED", "USER_FOLLOWED"] },
+          "actor": { "$ref": "#/components/schemas/UserSummary" },
+          "postId": { "type": ["string", "null"], "format": "uuid" },
+          "excerpt": { "type": ["string", "null"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "read": { "type": "boolean" }
+        },
+        "required": ["actor", "createdAt", "excerpt", "id", "postId", "read", "type"]
+      },
+      "LivePost": {
+        "type": "object",
+        "properties": {
+          "postId": { "type": "string", "format": "uuid" },
+          "authorId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["authorId", "postId"]
+      },
+      "UnreadCount": {
+        "type": "object",
+        "properties": { "count": { "type": "integer", "format": "int64" } },
+        "required": ["count"]
+      },
       "CursorPageCommentView": {
         "type": "object",
         "properties": {
           "items": { "type": "array", "items": { "$ref": "#/components/schemas/CommentView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "CursorPageNotificationView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/NotificationView" } },
           "nextCursor": { "type": ["string", "null"] }
         },
         "required": ["items", "nextCursor"]

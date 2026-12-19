@@ -11,11 +11,12 @@ src/
 │   ├── auth/            sign in/up pages, session gate, logout
 │   ├── feed/            feed and post pages, composer, post cards, comments, likes
 │   ├── network/         follow button, follower lists, "who to follow"
+│   ├── notifications/   bell with unread badge, inbox page, live notification handling
 │   ├── search/          people search in the header
 │   ├── profile/         profile page and its sections, photo upload, forms, data hooks
 │   └── blog/            article page
 ├── shared/
-│   ├── api/             generated contract types, HTTP client, session store, errors
+│   ├── api/             generated contract types, HTTP client, session store, errors, live events
 │   ├── lib/             formatting, linkify, infinite scroll, debounce, form helpers
 │   └── ui/              design-system primitives (Button, TextField, Modal, Section...)
 └── test/                MSW server, fixtures, render helper
@@ -41,7 +42,8 @@ Generating the client already surfaced two contract defects in the API, both fix
 
 - **Server state** lives in TanStack Query. Keys: `["profile", username]`, `["users", userId, section]`, `["posts", ...]` and `["network", ...]`. Mutations invalidate exactly what they change.
 - **Lists that grow** (feed, a profile's posts, comments, followers) use `useInfiniteQuery` over the API's cursor pages. A sentinel observed with `IntersectionObserver` loads the next page 600 px before the reader reaches the end; a "Carregar mais" button remains for keyboard users.
-- **New posts never push the page.** The feed checks for a newer first post every minute and shows a "Novos posts" button; the reader decides when to jump.
+- **New posts never push the page.** "Seguindo" counts posts announced by live events ("Mostrar 3 novos posts"); "Explorar", which would be too much to push to everyone, checks for a newer first post every minute. The reader decides when to jump.
+- **Live events** come from one Server-Sent Events stream per signed-in tab (`shared/api/live.ts`), read with `fetch` so the access token goes in a header, through the same refresh-on-401 as every request. It reconnects with exponential backoff and jitter; on each (re)connection a `ready` event lets features catch up on what they missed. Features subscribe with `useLiveEvent`: the bell updates the badge, the inbox and the tab title, and announces new notifications with a toast. A live count always wins over a fetch still in flight, which would carry an older number.
 - **Optimistic updates** where the answer is predictable: like and follow change on click, then take the server's numbers, and roll back with a toast if the request fails. Requests for the same post or person run one at a time (mutation `scope`), so fast double clicks cannot arrive out of order. A new post is placed at the top of the cached lists instead of refetching them.
 - **Each feature's `api.ts`** is the only code that calls the HTTP client (rule F2). Components consume hooks.
 - **Errors** come back as RFC 9457 Problem Details and become `ApiError`. Field errors are mapped straight onto the form fields (`applyServerErrors`).
