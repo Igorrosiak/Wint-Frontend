@@ -4,6 +4,7 @@ import { formatRelative } from "../../../shared/lib/format";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { RichText } from "../../../shared/ui/RichText";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
+import { ReportButton } from "../../moderation";
 import { useAddComment, useComments, useDeleteComment } from "../api";
 import { PostEditor } from "./PostEditor";
 
@@ -25,7 +26,8 @@ export function CommentsPanel({ postId, postAuthorId, viewerId }: Props) {
       <ul className="mt-2 flex flex-col gap-3">
         {items.map((comment) => (
           <CommentItem key={comment.id} comment={comment} postId={postId}
-            canDelete={viewerId !== null && (viewerId === comment.author.id || viewerId === postAuthorId)} />
+            canDelete={viewerId !== null && (viewerId === comment.author.id || viewerId === postAuthorId)}
+            canReport={viewerId !== null && viewerId !== comment.author.id} />
         ))}
       </ul>
       {comments.hasNextPage && (
@@ -38,7 +40,9 @@ export function CommentsPanel({ postId, postAuthorId, viewerId }: Props) {
   );
 }
 
-function CommentItem({ comment, postId, canDelete }: { comment: Comment; postId: string; canDelete: boolean }) {
+type CommentItemProps = { comment: Comment; postId: string; canDelete: boolean; canReport: boolean };
+
+function CommentItem({ comment, postId, canDelete, canReport }: CommentItemProps) {
   const remove = useDeleteComment(postId);
   return (
     <li className="flex gap-2">
@@ -53,6 +57,7 @@ function CommentItem({ comment, postId, canDelete }: { comment: Comment; postId:
               Excluir
             </button>
           )}
+          {canReport && <ReportButton target={{ kind: "comment", id: comment.id }} className="ml-auto text-xs" />}
         </div>
         <RichText text={comment.content} className="text-sm text-gray-800" />
       </div>

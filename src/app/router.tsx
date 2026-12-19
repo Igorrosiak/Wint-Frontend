@@ -11,6 +11,10 @@ const FeedPage = lazy(() => import("../features/feed/pages").then((m) => ({ defa
 const PostPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.PostPage })));
 const NotificationsPage = lazy(() =>
   import("../features/notifications/pages").then((m) => ({ default: m.NotificationsPage })));
+const AdminReportsPage = lazy(() =>
+  import("../features/moderation/pages").then((m) => ({ default: m.AdminReportsPage })));
+const BlockedUsersPage = lazy(() =>
+  import("../features/moderation/pages").then((m) => ({ default: m.BlockedUsersPage })));
 const SignInPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignUpPage })));
 const ForgotPasswordPage = lazy(() =>
@@ -32,6 +36,8 @@ export const routes = [
       { path: "/feed", element: <FeedPage /> },
       { path: "/posts/:id", element: <PostPage /> },
       { path: "/notifications", element: <NotificationsPage /> },
+      { path: "/settings/blocked", element: <BlockedUsersPage /> },
+      { path: "/admin/reports", element: <AdminReportsPage /> },
       { path: "/profile/:username", element: <ProfilePage /> },
       { path: "/blog/:id", element: <BlogPostPage /> },
       { path: "*", element: <NotFoundPage /> },

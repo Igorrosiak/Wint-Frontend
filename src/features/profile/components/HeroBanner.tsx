@@ -2,6 +2,8 @@ import type { UserProfile } from "../../../shared/api/types";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { Button } from "../../../shared/ui/Button";
 import { SocialLinks } from "../../../shared/ui/SocialLinks";
+import { Link } from "react-router";
+import { BlockButton, ReportButton } from "../../moderation";
 import { FollowButton, FollowStatsBar } from "../../network";
 import { AvatarEditor } from "./AvatarEditor";
 import { EditProfileDialog } from "./EditProfileDialog";
@@ -28,8 +30,15 @@ export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
           <p className="mt-4 text-lg whitespace-pre-line">{profile.presentation ?? "Seja bem-vindo(a) ao meu perfil da Wint!"}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-4 md:justify-start">
             {isOwner && <Button variant="secondary" onClick={dialog.show}>Editar perfil</Button>}
+            {isOwner && <Link to="/settings/blocked" className="text-sm text-gray-500 hover:underline">Pessoas bloqueadas</Link>}
             {!isOwner && signedIn && <FollowButton userId={profile.id} name={profile.name} />}
             <SocialLinks links={profile.links} size={28} />
+            {!isOwner && signedIn && (
+              <span className="flex items-center gap-1">
+                <BlockButton userId={profile.id} name={profile.name} />
+                <ReportButton target={{ kind: "user", id: profile.id }} className="text-sm" />
+              </span>
+            )}
           </div>
         </div>
       </div>

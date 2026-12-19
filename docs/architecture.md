@@ -86,3 +86,7 @@ The Docker image builds the app and serves it with nginx: SPA fallback, immutabl
 ## Profile completeness
 
 The owner of a profile sees how complete it is and what is missing, each item linked to its section; a compact card beside the feed suggests the next step. Both disappear at 100%. The score is computed in the browser (`profileCompleteness`, a pure function) from the same queries the profile sections use, so it costs no extra request on the profile page and updates as soon as a section changes. It needs no API: the rule is presentation, not a business invariant. If another client ever needs the same score, it moves to an API endpoint.
+
+## Moderation
+
+Signed-in users can report posts, comments and profiles (`ReportButton`, a dialog with a reason) and block people from their profile; `/settings/blocked` lists whom they blocked. A block changes almost every list (feeds, comments, suggestions, follow counts), so the app refetches everything cached afterwards instead of patching each list. Users with the `ADMIN` role see "Moderação" in the header and the queue at `/admin/reports`, where one verdict (keep or remove) resolves every report on the same item. The API enforces the role; the page only avoids a pointless request.

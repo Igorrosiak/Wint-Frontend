@@ -6,6 +6,7 @@ import { formatCount, formatRelative } from "../../../shared/lib/format";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { RichText } from "../../../shared/ui/RichText";
 import { toastStore } from "../../../shared/ui/toast";
+import { ReportButton } from "../../moderation";
 import { useEditPost } from "../api";
 import { CommentsPanel } from "./CommentsPanel";
 import { DeletePostDialog } from "./DeletePostDialog";
@@ -23,7 +24,8 @@ export function PostCard({ post, viewerId, commentsOpen = false, onDeleted }: Po
 
   return (
     <article aria-labelledby={`post-${post.id}-author`} className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-      <PostHeader post={post} isAuthor={isAuthor} onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)} />
+      <PostHeader post={post} isAuthor={isAuthor} canReport={viewerId !== null && !isAuthor}
+        onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)} />
       {editing ? (
         <div className="mt-3">
           <PostEditor initial={post.content} label="Editar post" submitLabel="Salvar" pending={edit.isPending}
@@ -51,9 +53,9 @@ export function PostCard({ post, viewerId, commentsOpen = false, onDeleted }: Po
   );
 }
 
-type HeaderProps = { post: Post; isAuthor: boolean; onEdit: () => void; onDelete: () => void };
+type HeaderProps = { post: Post; isAuthor: boolean; canReport: boolean; onEdit: () => void; onDelete: () => void };
 
-function PostHeader({ post, isAuthor, onEdit, onDelete }: HeaderProps) {
+function PostHeader({ post, isAuthor, canReport, onEdit, onDelete }: HeaderProps) {
   const profile = `/profile/${post.author.username}`;
   return (
     <header className="flex items-center gap-3">
@@ -76,6 +78,7 @@ function PostHeader({ post, isAuthor, onEdit, onDelete }: HeaderProps) {
           </button>
         </div>
       )}
+      {canReport && <ReportButton target={{ kind: "post", id: post.id }} className="text-sm" />}
     </header>
   );
 }

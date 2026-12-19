@@ -12,6 +12,7 @@ export const ada: UserAccount = {
   links: { github: "https://github.com/ada", linkedin: null, instagram: null, facebook: null, twitter: null },
   avatarUrl: null,
   emailVerified: true,
+  role: "USER",
 };
 
 export const grace: UserAccount = {

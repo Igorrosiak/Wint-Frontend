@@ -3,6 +3,7 @@ import { useLocation, useParams } from "react-router";
 import { ApiError } from "../../shared/api/problem";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useSession } from "../auth";
+import { BlockedNotice } from "../moderation";
 import { useProfile } from "./api";
 import { BlogsSection } from "./components/BlogsSection";
 import { HeroBanner } from "./components/HeroBanner";
@@ -48,6 +49,7 @@ export function ProfilePage() {
     <main>
       <HeroBanner profile={profile} isOwner={sectionProps.isOwner} signedIn={viewerId !== null} />
       {sectionProps.isOwner && <ProfileCompleteness profile={profile} />}
+      {!sectionProps.isOwner && viewerId && <BlockedNotice userId={profile.id} username={profile.username} />}
       <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
       <SkillsSection {...sectionProps} />
       <PortfolioSection {...sectionProps} />
