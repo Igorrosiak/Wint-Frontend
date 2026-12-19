@@ -15,6 +15,29 @@ export async function register(input: RegisterInput): Promise<TokenResponse> {
   return login({ email: input.email, password: input.password });
 }
 
+/** The API answers the same whether or not the address has an account. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  unwrap(await api.POST("/api/v1/auth/password-reset", { body: { email } }));
+}
+
+/** Every session of the account ends, this one included. */
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  unwrap(await api.POST("/api/v1/auth/password-reset/confirm", { body: { token, newPassword } }));
+  sessionStore.signOut();
+}
+
+export async function verifyEmail(token: string): Promise<void> {
+  unwrap(await api.POST("/api/v1/auth/email-verification/confirm", { body: { token } }));
+  const session = sessionStore.getSnapshot();
+  if (session.status === "authenticated") {
+    sessionStore.updateUser({ ...session.user, emailVerified: true });
+  }
+}
+
+export async function resendVerification(): Promise<void> {
+  unwrap(await api.POST("/api/v1/users/me/email-verification"));
+}
+
 export async function logout(): Promise<void> {
   await api.POST("/api/v1/auth/logout", { headers: csrfHeaders() });
   sessionStore.signOut();

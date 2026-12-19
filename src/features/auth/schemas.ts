@@ -14,5 +14,21 @@ export const signUpSchema = z.object({
   password: z.string().min(8, "A senha precisa de ao menos 8 caracteres").max(72),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.email("Informe um email válido"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, "A senha precisa de ao menos 8 caracteres").max(72),
+    confirmation: z.string(),
+  })
+  .refine((values) => values.password === values.confirmation, {
+    path: ["confirmation"],
+    message: "As senhas não conferem",
+  });
+
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;

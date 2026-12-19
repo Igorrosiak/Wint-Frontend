@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import wintLogo from "../../assets/wintLogo.png";
 
-type AuthLayoutProps = { title: string; subtitle: string; children: ReactNode };
+type AuthLayoutProps = { title: string; subtitle: string; children?: ReactNode };
 
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (

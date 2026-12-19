@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { Button } from "../../shared/ui/Button";
 import { TextField } from "../../shared/ui/TextField";
+import { toastStore } from "../../shared/ui/toast";
 import { register as registerAccount } from "./api";
 import { AuthLayout } from "./AuthLayout";
 import { applyServerErrors } from "../../shared/lib/forms";
@@ -28,6 +29,7 @@ export function SignUpPage() {
     try {
       const session = await registerAccount(values);
       await navigate(`/profile/${session.user.username}`, { replace: true });
+      toastStore.info(`Enviamos um link de confirmação para ${session.user.email}.`);
     } catch (error) {
       setFormError(applyServerErrors(error, setError));
     }

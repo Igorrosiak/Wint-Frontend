@@ -69,6 +69,11 @@ sequenceDiagram
 - Refresh and logout, the two requests authenticated by the cookie, echo the API's `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header (double-submit CSRF protection).
 - Concurrent 401s share **one** refresh request (`refreshInFlight`). The API rotates refresh tokens and treats reuse as theft, so parallel refreshes would sign the user out.
 - The session is a tiny external store read with `useSyncExternalStore`, which keeps it readable outside React (the HTTP client) without a context re-render cascade.
+- Every API call sends `Accept-Language: pt-BR`: the UI is in Portuguese, so the API's error messages and the emails it sends follow the UI rather than the browser's language.
+
+### Links sent by email
+
+Password reset (`/reset-password`) and email verification (`/verify-email`) links carry a single-use token in the URL **fragment** (`#token=...`), which browsers never send to a server or in a `Referer` header. `useLinkToken` reads it once and removes it from the address bar. The verification request is sent once even when StrictMode replays effects, since a token works only once. A reset ends every session, so the app signs out. Until the address is confirmed, a banner offers a new link and the composer is replaced by a hint, since the API refuses posts and comments from unverified accounts.
 
 ## Performance
 
