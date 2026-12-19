@@ -1,3 +1,5 @@
+import { safeImageSrc } from "../lib/safeUrl";
+
 type AvatarProps = { name: string; url: string | null; size?: "sm" | "md" | "lg" | "xl"; className?: string };
 
 const sizes = {
@@ -28,8 +30,9 @@ function colorFor(name: string): string {
 /** Profile photo, or the person's initials when they have none. Decorative: names are always shown nearby. */
 export function Avatar({ name, url, size = "md", className = "" }: AvatarProps) {
   const base = `inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${sizes[size]} ${className}`;
-  if (url) {
-    return <img src={url} alt="" loading="lazy" className={`${base} object-cover`} />;
+  const src = safeImageSrc(url);
+  if (src) {
+    return <img src={src} alt="" loading="lazy" className={`${base} object-cover`} />;
   }
   return (
     <span aria-hidden="true" className={`${base} font-semibold text-white ${colorFor(name)}`}>

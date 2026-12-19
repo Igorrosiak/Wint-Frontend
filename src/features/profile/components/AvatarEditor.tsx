@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
 import { FaCamera } from "react-icons/fa";
 import { errorMessage } from "../../../shared/api/problem";
 import type { UserProfile } from "../../../shared/api/types";
@@ -16,7 +16,6 @@ function rejectReason(file: File): string | null {
 export function AvatarEditor({ profile }: { profile: UserProfile }) {
   const input = useRef<HTMLInputElement>(null);
   const { upload, remove } = useAvatar(profile.username);
-  const [preview, setPreview] = useState<string | null>(null);
   const busy = upload.isPending || remove.isPending;
 
   const onPick = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -28,16 +27,11 @@ export function AvatarEditor({ profile }: { profile: UserProfile }) {
       toastStore.error(reason);
       return;
     }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
     try {
       await upload.mutateAsync(file);
       toastStore.success("Foto atualizada");
     } catch (error) {
       toastStore.error(errorMessage(error));
-    } finally {
-      setPreview(null);
-      URL.revokeObjectURL(url);
     }
   };
 
@@ -45,7 +39,7 @@ export function AvatarEditor({ profile }: { profile: UserProfile }) {
     <div className="flex flex-col items-center gap-2">
       <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Trocar foto de perfil"
         className="group relative rounded-full ring-4 ring-white focus-visible:ring-brand-500">
-        <Avatar name={profile.name} url={preview ?? profile.avatarUrl} size="xl" className={busy ? "opacity-60" : ""} />
+        <Avatar name={profile.name} url={profile.avatarUrl} size="xl" className={busy ? "animate-pulse opacity-50" : ""} />
         <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40 text-2xl text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           <FaCamera aria-hidden="true" />
         </span>

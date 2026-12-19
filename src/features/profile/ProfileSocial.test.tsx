@@ -62,8 +62,6 @@ describe("profile social features", () => {
       error: undefined,
       response: new Response(null, { status: 200 }),
     } as never);
-    URL.createObjectURL = () => "blob:preview";
-    URL.revokeObjectURL = () => undefined;
     renderRoute("/profile/ada", ada);
 
     await screen.findByRole("button", { name: "Trocar foto de perfil" });
