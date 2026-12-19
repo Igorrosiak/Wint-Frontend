@@ -18,7 +18,7 @@ export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
   const dialog = useDialog();
 
   return (
-    <section className="border-b border-gray-100 bg-gradient-to-b from-brand-50 to-white">
+    <section id="profile" className="border-b border-gray-100 bg-gradient-to-b from-brand-50 to-white">
       <div className="mx-auto flex w-[94%] max-w-5xl flex-col items-center gap-6 pt-10 pb-4 text-center md:flex-row md:items-start md:text-left">
         {isOwner ? <AvatarEditor profile={profile} /> : <Avatar name={profile.name} url={profile.avatarUrl} size="xl" className="ring-4 ring-white" />}
         <div className="min-w-0 flex-1">

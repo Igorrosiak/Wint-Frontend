@@ -82,3 +82,7 @@ Each page is its own chunk (`React.lazy`). Form libraries (Zod, React Hook Form)
 ## Delivery
 
 The Docker image builds the app and serves it with nginx: SPA fallback, immutable caching for hashed assets, security headers, and a same-origin `/api` reverse proxy configured by `API_URL`.
+
+## Profile completeness
+
+The owner of a profile sees how complete it is and what is missing, each item linked to its section; a compact card beside the feed suggests the next step. Both disappear at 100%. The score is computed in the browser (`profileCompleteness`, a pure function) from the same queries the profile sections use, so it costs no extra request on the profile page and updates as soon as a section changes. It needs no API: the rule is presentation, not a business invariant. If another client ever needs the same score, it moves to an API endpoint.
