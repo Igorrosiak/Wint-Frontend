@@ -1,9 +1,6 @@
 import { Navigate } from "react-router";
-import { useSession } from "../features/auth";
 
+/** The feed is the home page: signed-in people see who they follow, visitors see "Explorar". */
 export function HomeRedirect() {
-  const session = useSession();
-  return session.status === "authenticated"
-    ? <Navigate to={`/profile/${session.user.username}`} replace />
-    : <Navigate to="/login" replace />;
+  return <Navigate to="/feed" replace />;
 }

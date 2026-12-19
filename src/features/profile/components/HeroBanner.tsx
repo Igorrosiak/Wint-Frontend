@@ -1,25 +1,41 @@
-import profileImage from "../../../assets/profile-image.png";
 import type { UserProfile } from "../../../shared/api/types";
+import { Avatar } from "../../../shared/ui/Avatar";
 import { Button } from "../../../shared/ui/Button";
 import { SocialLinks } from "../../../shared/ui/SocialLinks";
+import { FollowButton, FollowStatsBar } from "../../network";
+import { AvatarEditor } from "./AvatarEditor";
 import { EditProfileDialog } from "./EditProfileDialog";
 import { useDialog } from "./useDialog";
 
-export function HeroBanner({ profile, isOwner }: { profile: UserProfile; isOwner: boolean }) {
+type HeroBannerProps = { profile: UserProfile; isOwner: boolean; signedIn: boolean };
+
+const sections = [
+  ["#posts", "Posts"], ["#skills", "Skills"], ["#portfolio", "Portfolio"], ["#works", "Experiências"],
+  ["#blog", "Blog"], ["#recommendations", "Recomendações"],
+] as const;
+
+export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
   const dialog = useDialog();
 
   return (
-    <section className="mx-auto flex min-h-[80vh] w-[90%] max-w-6xl flex-col-reverse items-center justify-center gap-10 py-10 md:flex-row">
-      <div className="text-center md:w-1/2 md:text-left">
-        <p className="text-gray-500">@{profile.username}</p>
-        <h1 className="my-4 text-4xl font-bold md:text-6xl">{profile.name}</h1>
-        <p className="py-4 text-lg whitespace-pre-line">{profile.presentation ?? "Seja bem-vindo(a) ao meu perfil da Wint!"}</p>
-        <div className="flex flex-wrap items-center justify-center gap-6 md:justify-start">
-          <SocialLinks links={profile.links} size={32} />
-          {isOwner && <Button variant="secondary" onClick={dialog.show}>Editar perfil</Button>}
+    <section className="border-b border-gray-100 bg-gradient-to-b from-brand-50 to-white">
+      <div className="mx-auto flex w-[94%] max-w-5xl flex-col items-center gap-6 pt-10 pb-4 text-center md:flex-row md:items-start md:text-left">
+        {isOwner ? <AvatarEditor profile={profile} /> : <Avatar name={profile.name} url={profile.avatarUrl} size="xl" className="ring-4 ring-white" />}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-3xl font-bold md:text-4xl">{profile.name}</h1>
+          <p className="text-gray-500">@{profile.username}</p>
+          <div className="mt-2 flex justify-center md:justify-start"><FollowStatsBar userId={profile.id} /></div>
+          <p className="mt-4 text-lg whitespace-pre-line">{profile.presentation ?? "Seja bem-vindo(a) ao meu perfil da Wint!"}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-4 md:justify-start">
+            {isOwner && <Button variant="secondary" onClick={dialog.show}>Editar perfil</Button>}
+            {!isOwner && signedIn && <FollowButton userId={profile.id} name={profile.name} />}
+            <SocialLinks links={profile.links} size={28} />
+          </div>
         </div>
       </div>
-      <img src={profileImage} alt="" className="w-72 md:w-1/2" />
+      <nav aria-label="Seções do perfil" className="mx-auto flex w-[94%] max-w-5xl gap-6 overflow-x-auto py-3 text-sm font-semibold text-gray-600">
+        {sections.map(([href, label]) => <a key={href} href={href} className="shrink-0 hover:text-brand-700">{label}</a>)}
+      </nav>
       {isOwner && <EditProfileDialog profile={profile} open={dialog.open} onClose={dialog.hide} />}
     </section>
   );

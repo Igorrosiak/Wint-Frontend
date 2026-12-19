@@ -19,4 +19,4 @@ The legacy frontend hand-wrote one Axios function per endpoint and its own copie
 - A contract change on the API shows up as compile errors at every affected call.
 - Generating the client exposed two real defects in the published contract, both fixed in the API with a contract test.
 - Updating the contract is an explicit, reviewable commit (`npm run api:pull`).
-- Follow-up: publish nullability from the API (JSpecify annotations) and drop the manual overrides.
+- Follow-up (done): the API publishes nullability from JSpecify annotations, and the manual overrides are gone.

@@ -1,1648 +1,1130 @@
 {
-    "openapi": "3.1.0",
-    "info": {
-        "title": "Wint API",
-        "description": "Portfolio-centric social network for tech professionals",
-        "version": "v1"
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wint API",
+    "description": "Portfolio-centric social network for tech professionals",
+    "version": "v1"
+  },
+  "servers": [{ "url": "http://localhost:8080", "description": "Generated server url" }],
+  "security": [{ "bearer": [] }],
+  "paths": {
+    "/api/v1/works/{id}": {
+      "put": {
+        "tags": ["work-controller"],
+        "operationId": "update",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/WorkResponse" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["work-controller"],
+        "operationId": "delete",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
     },
-    "servers": [
-        {
-            "url": "http://localhost:8080",
-            "description": "Generated server url"
+    "/api/v1/users/me": {
+      "get": {
+        "tags": ["user-controller"],
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
+          }
         }
-    ],
-    "security": [
-        {
-            "bearer": []
+      },
+      "put": {
+        "tags": ["user-controller"],
+        "operationId": "updateProfile",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateProfileRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
+          }
         }
-    ],
-    "paths": {
-        "/api/v1/works/{id}": {
-            "put": {
-                "tags": [
-                    "work-controller"
-                ],
-                "operationId": "update",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/WorkRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/WorkResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "work-controller"
-                ],
-                "operationId": "delete",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/users/me": {
-            "get": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "me",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UserAccount"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "updateProfile",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UpdateProfileRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UserAccount"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "delete_1",
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/users/me/password": {
-            "put": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "changePassword",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ChangePasswordRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/skills/{id}": {
-            "put": {
-                "tags": [
-                    "skill-controller"
-                ],
-                "operationId": "update_1",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SkillRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SkillResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "skill-controller"
-                ],
-                "operationId": "delete_2",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/recommendations/{id}": {
-            "put": {
-                "tags": [
-                    "recommendation-controller"
-                ],
-                "operationId": "edit",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RecommendationRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RecommendationResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "recommendation-controller"
-                ],
-                "operationId": "delete_3",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/curriculums/{id}": {
-            "put": {
-                "tags": [
-                    "curriculum-controller"
-                ],
-                "operationId": "update_2",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CurriculumRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CurriculumResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "curriculum-controller"
-                ],
-                "operationId": "delete_4",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/blogs/{id}": {
-            "get": {
-                "tags": [
-                    "blog-controller"
-                ],
-                "operationId": "get",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/BlogResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "put": {
-                "tags": [
-                    "blog-controller"
-                ],
-                "operationId": "edit_1",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/BlogRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/BlogResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "blog-controller"
-                ],
-                "operationId": "delete_5",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    }
-                }
-            }
-        },
-        "/api/v1/works": {
-            "post": {
-                "tags": [
-                    "work-controller"
-                ],
-                "operationId": "create",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/WorkRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/WorkResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users": {
-            "get": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "search",
-                "parameters": [
-                    {
-                        "name": "q",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pageable",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/components/schemas/Pageable"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/PagedModelUserProfile"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "register",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RegisterUserRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UserAccount"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{userId}/recommendations": {
-            "get": {
-                "tags": [
-                    "recommendation-controller"
-                ],
-                "operationId": "listForUser",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/RecommendationResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "recommendation-controller"
-                ],
-                "operationId": "write",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RecommendationRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RecommendationResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/skills": {
-            "post": {
-                "tags": [
-                    "skill-controller"
-                ],
-                "operationId": "create_1",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SkillRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SkillResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/curriculums": {
-            "post": {
-                "tags": [
-                    "curriculum-controller"
-                ],
-                "operationId": "create_2",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CurriculumRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/CurriculumResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/blogs": {
-            "post": {
-                "tags": [
-                    "blog-controller"
-                ],
-                "operationId": "publish",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/BlogRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/BlogResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/refresh": {
-            "post": {
-                "tags": [
-                    "auth-controller"
-                ],
-                "operationId": "refresh",
-                "parameters": [
-                    {
-                        "name": "wint_refresh",
-                        "in": "cookie",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TokenResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/logout": {
-            "post": {
-                "tags": [
-                    "auth-controller"
-                ],
-                "operationId": "logout",
-                "parameters": [
-                    {
-                        "name": "wint_refresh",
-                        "in": "cookie",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK"
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/login": {
-            "post": {
-                "tags": [
-                    "auth-controller"
-                ],
-                "operationId": "login",
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/LoginRequest"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TokenResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{username}": {
-            "get": {
-                "tags": [
-                    "user-controller"
-                ],
-                "operationId": "getProfile",
-                "parameters": [
-                    {
-                        "name": "username",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UserProfile"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{userId}/works": {
-            "get": {
-                "tags": [
-                    "work-controller"
-                ],
-                "operationId": "listByUser",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/WorkResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{userId}/skills": {
-            "get": {
-                "tags": [
-                    "skill-controller"
-                ],
-                "operationId": "listByUser_1",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/SkillResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{userId}/curriculums": {
-            "get": {
-                "tags": [
-                    "curriculum-controller"
-                ],
-                "operationId": "listByUser_2",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/CurriculumResponse"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/users/{userId}/blogs": {
-            "get": {
-                "tags": [
-                    "blog-controller"
-                ],
-                "operationId": "listByUser_3",
-                "parameters": [
-                    {
-                        "name": "userId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "*/*": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/BlogSummary"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+      },
+      "delete": {
+        "tags": ["user-controller"],
+        "operationId": "delete_1",
+        "responses": { "204": { "description": "No Content" } }
+      }
     },
-    "components": {
-        "schemas": {
-            "WorkRequest": {
-                "type": "object",
-                "properties": {
-                    "role": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "minLength": 0
-                    },
-                    "localization": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "minLength": 0
-                    },
-                    "startDate": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "endDate": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "tags": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "maxLength": 40,
-                            "minLength": 0
-                        },
-                        "maxItems": 20,
-                        "minItems": 0
-                    },
-                    "occupations": {
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "maxLength": 300,
-                            "minLength": 0
-                        },
-                        "maxItems": 20,
-                        "minItems": 0
-                    }
-                },
-                "required": [
-                    "localization",
-                    "occupations",
-                    "role",
-                    "startDate",
-                    "tags"
-                ]
-            },
-            "WorkResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "ownerId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "role": {
-                        "type": "string"
-                    },
-                    "localization": {
-                        "type": "string"
-                    },
-                    "startDate": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "endDate": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "tags": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "occupations": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "required": [
-                    "endDate",
-                    "id",
-                    "localization",
-                    "occupations",
-                    "ownerId",
-                    "role",
-                    "startDate",
-                    "tags"
-                ]
-            },
-            "SocialLinksRequest": {
-                "type": "object",
-                "properties": {
-                    "github": {
-                        "type": "string"
-                    },
-                    "linkedin": {
-                        "type": "string"
-                    },
-                    "instagram": {
-                        "type": "string"
-                    },
-                    "facebook": {
-                        "type": "string"
-                    },
-                    "twitter": {
-                        "type": "string"
-                    }
-                }
-            },
-            "UpdateProfileRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "minLength": 0
-                    },
-                    "presentation": {
-                        "type": "string",
-                        "maxLength": 1000,
-                        "minLength": 0
-                    },
-                    "links": {
-                        "$ref": "#/components/schemas/SocialLinksRequest"
-                    }
-                },
-                "required": [
-                    "name"
-                ]
-            },
-            "SocialLinksView": {
-                "type": "object",
-                "properties": {
-                    "github": {
-                        "type": "string"
-                    },
-                    "linkedin": {
-                        "type": "string"
-                    },
-                    "instagram": {
-                        "type": "string"
-                    },
-                    "facebook": {
-                        "type": "string"
-                    },
-                    "twitter": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "facebook",
-                    "github",
-                    "instagram",
-                    "linkedin",
-                    "twitter"
-                ]
-            },
-            "UserAccount": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "username": {
-                        "type": "string"
-                    },
-                    "email": {
-                        "type": "string"
-                    },
-                    "birthDate": {
-                        "type": "string",
-                        "format": "date"
-                    },
-                    "presentation": {
-                        "type": "string"
-                    },
-                    "links": {
-                        "$ref": "#/components/schemas/SocialLinksView"
-                    }
-                },
-                "required": [
-                    "birthDate",
-                    "email",
-                    "id",
-                    "links",
-                    "name",
-                    "presentation",
-                    "username"
-                ]
-            },
-            "ChangePasswordRequest": {
-                "type": "object",
-                "properties": {
-                    "currentPassword": {
-                        "type": "string",
-                        "minLength": 1
-                    },
-                    "newPassword": {
-                        "type": "string",
-                        "maxLength": 72,
-                        "minLength": 8
-                    }
-                },
-                "required": [
-                    "currentPassword",
-                    "newPassword"
-                ]
-            },
-            "SkillRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 80,
-                        "minLength": 0
-                    },
-                    "description": {
-                        "type": "string",
-                        "maxLength": 500,
-                        "minLength": 0
-                    },
-                    "icon": {
-                        "type": "string",
-                        "maxLength": 80,
-                        "minLength": 0
-                    }
-                },
-                "required": [
-                    "description",
-                    "icon",
-                    "name"
-                ]
-            },
-            "SkillResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "ownerId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "description": {
-                        "type": "string"
-                    },
-                    "icon": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "description",
-                    "icon",
-                    "id",
-                    "name",
-                    "ownerId"
-                ]
-            },
-            "RecommendationRequest": {
-                "type": "object",
-                "properties": {
-                    "description": {
-                        "type": "string",
-                        "maxLength": 2000,
-                        "minLength": 0
-                    },
-                    "relationship": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "minLength": 0
-                    }
-                },
-                "required": [
-                    "description",
-                    "relationship"
-                ]
-            },
-            "RecommendationResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "recipientId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "author": {
-                        "$ref": "#/components/schemas/UserSummary"
-                    },
-                    "description": {
-                        "type": "string"
-                    },
-                    "relationship": {
-                        "type": "string"
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "author",
-                    "createdAt",
-                    "description",
-                    "id",
-                    "recipientId",
-                    "relationship"
-                ]
-            },
-            "UserSummary": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "username": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "username"
-                ]
-            },
-            "CurriculumRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 80,
-                        "minLength": 0
-                    },
-                    "tag": {
-                        "type": "string",
-                        "maxLength": 80,
-                        "minLength": 0
-                    },
-                    "image": {
-                        "type": "string",
-                        "maxLength": 2048,
-                        "minLength": 0
-                    }
-                },
-                "required": [
-                    "image",
-                    "name",
-                    "tag"
-                ]
-            },
-            "CurriculumResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "ownerId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "tag": {
-                        "type": "string"
-                    },
-                    "image": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "image",
-                    "name",
-                    "ownerId",
-                    "tag"
-                ]
-            },
-            "BlogRequest": {
-                "type": "object",
-                "properties": {
-                    "title": {
-                        "type": "string",
-                        "maxLength": 160,
-                        "minLength": 0
-                    },
-                    "description": {
-                        "type": "string",
-                        "maxLength": 500,
-                        "minLength": 0
-                    },
-                    "content": {
-                        "type": "string",
-                        "maxLength": 100000,
-                        "minLength": 0
-                    },
-                    "image": {
-                        "type": "string",
-                        "maxLength": 2048,
-                        "minLength": 0
-                    }
-                },
-                "required": [
-                    "content",
-                    "description",
-                    "title"
-                ]
-            },
-            "BlogResponse": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "ownerId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "title": {
-                        "type": "string"
-                    },
-                    "description": {
-                        "type": "string"
-                    },
-                    "content": {
-                        "type": "string"
-                    },
-                    "image": {
-                        "type": "string"
-                    },
-                    "publishedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "content",
-                    "description",
-                    "id",
-                    "image",
-                    "ownerId",
-                    "publishedAt",
-                    "title"
-                ]
-            },
-            "RegisterUserRequest": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "maxLength": 120,
-                        "minLength": 0
-                    },
-                    "username": {
-                        "type": "string",
-                        "minLength": 1,
-                        "pattern": "^[a-zA-Z0-9_.-]{3,30}$"
-                    },
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "maxLength": 255,
-                        "minLength": 0
-                    },
-                    "password": {
-                        "type": "string",
-                        "maxLength": 72,
-                        "minLength": 8
-                    },
-                    "birthDate": {
-                        "type": "string",
-                        "format": "date"
-                    }
-                },
-                "required": [
-                    "email",
-                    "name",
-                    "password",
-                    "username"
-                ]
-            },
-            "TokenResponse": {
-                "type": "object",
-                "properties": {
-                    "accessToken": {
-                        "type": "string"
-                    },
-                    "tokenType": {
-                        "type": "string"
-                    },
-                    "expiresIn": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "user": {
-                        "$ref": "#/components/schemas/UserAccount"
-                    }
-                },
-                "required": [
-                    "accessToken",
-                    "expiresIn",
-                    "tokenType",
-                    "user"
-                ]
-            },
-            "LoginRequest": {
-                "type": "object",
-                "properties": {
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "minLength": 1
-                    },
-                    "password": {
-                        "type": "string",
-                        "minLength": 1
-                    }
-                },
-                "required": [
-                    "email",
-                    "password"
-                ]
-            },
-            "Pageable": {
-                "type": "object",
-                "properties": {
-                    "page": {
-                        "type": "integer",
-                        "format": "int32",
-                        "minimum": 0
-                    },
-                    "size": {
-                        "type": "integer",
-                        "format": "int32",
-                        "minimum": 1
-                    },
-                    "sort": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "required": [
-                    "page",
-                    "size",
-                    "sort"
-                ]
-            },
-            "PageMetadata": {
-                "type": "object",
-                "properties": {
-                    "size": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "number": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "totalElements": {
-                        "type": "integer",
-                        "format": "int64"
-                    },
-                    "totalPages": {
-                        "type": "integer",
-                        "format": "int64"
-                    }
-                },
-                "required": [
-                    "number",
-                    "size",
-                    "totalElements",
-                    "totalPages"
-                ]
-            },
-            "PagedModelUserProfile": {
-                "type": "object",
-                "properties": {
-                    "content": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/UserProfile"
-                        }
-                    },
-                    "page": {
-                        "$ref": "#/components/schemas/PageMetadata"
-                    }
-                },
-                "required": [
-                    "content",
-                    "page"
-                ]
-            },
-            "UserProfile": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "username": {
-                        "type": "string"
-                    },
-                    "presentation": {
-                        "type": "string"
-                    },
-                    "links": {
-                        "$ref": "#/components/schemas/SocialLinksView"
-                    }
-                },
-                "required": [
-                    "id",
-                    "links",
-                    "name",
-                    "presentation",
-                    "username"
-                ]
-            },
-            "BlogSummary": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "ownerId": {
-                        "type": "string",
-                        "format": "uuid"
-                    },
-                    "title": {
-                        "type": "string"
-                    },
-                    "description": {
-                        "type": "string"
-                    },
-                    "image": {
-                        "type": "string"
-                    },
-                    "publishedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "description",
-                    "id",
-                    "image",
-                    "ownerId",
-                    "publishedAt",
-                    "title"
-                ]
-            }
+    "/api/v1/users/me/password": {
+      "put": {
+        "tags": ["user-controller"],
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" } } },
+          "required": true
         },
-        "securitySchemes": {
-            "bearer": {
-                "type": "http",
-                "scheme": "bearer",
-                "bearerFormat": "JWT"
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/users/me/following/{userId}": {
+      "put": {
+        "tags": ["network-controller"],
+        "operationId": "follow",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "delete": {
+        "tags": ["network-controller"],
+        "operationId": "unfollow",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/users/me/avatar": {
+      "put": {
+        "tags": ["user-controller"],
+        "operationId": "changeAvatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "file": { "type": "string", "format": "binary" } },
+                "required": ["file"]
+              }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
+          }
         }
+      },
+      "delete": {
+        "tags": ["user-controller"],
+        "operationId": "removeAvatar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/skills/{id}": {
+      "put": {
+        "tags": ["skill-controller"],
+        "operationId": "update_1",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SkillRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/SkillResponse" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["skill-controller"],
+        "operationId": "delete_2",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/recommendations/{id}": {
+      "put": {
+        "tags": ["recommendation-controller"],
+        "operationId": "edit",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecommendationRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/RecommendationResponse" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["recommendation-controller"],
+        "operationId": "delete_3",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/posts/{id}": {
+      "get": {
+        "tags": ["post-controller"],
+        "operationId": "get",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/PostView" } } }
+          }
+        }
+      },
+      "put": {
+        "tags": ["post-controller"],
+        "operationId": "edit_1",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/PostView" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["post-controller"],
+        "operationId": "delete_4",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/posts/{id}/like": {
+      "put": {
+        "tags": ["post-controller"],
+        "operationId": "like",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/LikeState" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["post-controller"],
+        "operationId": "unlike",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/LikeState" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/curriculums/{id}": {
+      "put": {
+        "tags": ["curriculum-controller"],
+        "operationId": "update_2",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CurriculumRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CurriculumResponse" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["curriculum-controller"],
+        "operationId": "delete_5",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/blogs/{id}": {
+      "get": {
+        "tags": ["blog-controller"],
+        "operationId": "get_1",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/BlogResponse" } } }
+          }
+        }
+      },
+      "put": {
+        "tags": ["blog-controller"],
+        "operationId": "edit_2",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BlogRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/BlogResponse" } } }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["blog-controller"],
+        "operationId": "delete_6",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/works": {
+      "post": {
+        "tags": ["work-controller"],
+        "operationId": "create",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/WorkResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": ["user-controller"],
+        "operationId": "search",
+        "parameters": [
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "pageable", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Pageable" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/PagedModelUserProfile" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["user-controller"],
+        "operationId": "register",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterUserRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/recommendations": {
+      "get": {
+        "tags": ["recommendation-controller"],
+        "operationId": "listForUser",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RecommendationResponse" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["recommendation-controller"],
+        "operationId": "write",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecommendationRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/RecommendationResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/skills": {
+      "post": {
+        "tags": ["skill-controller"],
+        "operationId": "create_1",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SkillRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/SkillResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "tags": ["post-controller"],
+        "operationId": "explore",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["post-controller"],
+        "operationId": "publish",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/PostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/posts/{postId}/comments": {
+      "get": {
+        "tags": ["comment-controller"],
+        "operationId": "list",
+        "parameters": [
+          { "name": "postId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageCommentView" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["comment-controller"],
+        "operationId": "add",
+        "parameters": [
+          { "name": "postId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CommentRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CommentView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/curriculums": {
+      "post": {
+        "tags": ["curriculum-controller"],
+        "operationId": "create_2",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CurriculumRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CurriculumResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/blogs": {
+      "post": {
+        "tags": ["blog-controller"],
+        "operationId": "publish_1",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BlogRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/BlogResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "refresh",
+        "parameters": [{ "name": "wint_refresh", "in": "cookie", "required": false, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/TokenResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "logout",
+        "parameters": [{ "name": "wint_refresh", "in": "cookie", "required": false, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "login",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/TokenResponse" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{username}": {
+      "get": {
+        "tags": ["user-controller"],
+        "operationId": "getProfile",
+        "parameters": [{ "name": "username", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserProfile" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/works": {
+      "get": {
+        "tags": ["work-controller"],
+        "operationId": "listByUser",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/WorkResponse" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/skills": {
+      "get": {
+        "tags": ["skill-controller"],
+        "operationId": "listByUser_1",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SkillResponse" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/posts": {
+      "get": {
+        "tags": ["post-controller"],
+        "operationId": "byAuthor",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/following": {
+      "get": {
+        "tags": ["network-controller"],
+        "operationId": "following",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageUserSummary" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/followers": {
+      "get": {
+        "tags": ["network-controller"],
+        "operationId": "followers",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageUserSummary" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/follow-stats": {
+      "get": {
+        "tags": ["network-controller"],
+        "operationId": "stats",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/FollowStats" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/curriculums": {
+      "get": {
+        "tags": ["curriculum-controller"],
+        "operationId": "listByUser_2",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CurriculumResponse" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{userId}/blogs": {
+      "get": {
+        "tags": ["blog-controller"],
+        "operationId": "listByUser_3",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/BlogSummary" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/suggestions": {
+      "get": {
+        "tags": ["network-controller"],
+        "operationId": "suggestions",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 5 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/UserSummary" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/{key}": {
+      "get": {
+        "tags": ["media-controller"],
+        "operationId": "get_2",
+        "parameters": [{ "name": "key", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "OK", "content": { "*/*": { "schema": { "type": "string", "format": "byte" } } } }
+        }
+      }
+    },
+    "/api/v1/feed": {
+      "get": {
+        "tags": ["post-controller"],
+        "operationId": "feed",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{id}": {
+      "delete": {
+        "tags": ["comment-controller"],
+        "operationId": "delete_7",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
     }
+  },
+  "components": {
+    "schemas": {
+      "WorkRequest": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "maxLength": 120, "minLength": 0 },
+          "localization": { "type": "string", "maxLength": 120, "minLength": 0 },
+          "startDate": { "type": "string", "format": "date" },
+          "endDate": { "type": "string", "format": "date" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 40, "minLength": 0 },
+            "maxItems": 20,
+            "minItems": 0
+          },
+          "occupations": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 300, "minLength": 0 },
+            "maxItems": 20,
+            "minItems": 0
+          }
+        },
+        "required": ["localization", "occupations", "role", "startDate", "tags"]
+      },
+      "WorkResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string" },
+          "localization": { "type": "string" },
+          "startDate": { "type": "string", "format": "date" },
+          "endDate": { "type": ["string", "null"], "format": "date" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "occupations": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["endDate", "id", "localization", "occupations", "ownerId", "role", "startDate", "tags"]
+      },
+      "SocialLinksRequest": {
+        "type": "object",
+        "properties": {
+          "github": { "type": "string" },
+          "linkedin": { "type": "string" },
+          "instagram": { "type": "string" },
+          "facebook": { "type": "string" },
+          "twitter": { "type": "string" }
+        }
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 120, "minLength": 0 },
+          "presentation": { "type": "string", "maxLength": 1000, "minLength": 0 },
+          "links": { "$ref": "#/components/schemas/SocialLinksRequest" }
+        },
+        "required": ["name"]
+      },
+      "SocialLinksView": {
+        "type": "object",
+        "properties": {
+          "github": { "type": ["string", "null"] },
+          "linkedin": { "type": ["string", "null"] },
+          "instagram": { "type": ["string", "null"] },
+          "facebook": { "type": ["string", "null"] },
+          "twitter": { "type": ["string", "null"] }
+        },
+        "required": ["facebook", "github", "instagram", "linkedin", "twitter"]
+      },
+      "UserAccount": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "username": { "type": "string" },
+          "email": { "type": "string" },
+          "birthDate": { "type": ["string", "null"], "format": "date" },
+          "presentation": { "type": ["string", "null"] },
+          "links": { "$ref": "#/components/schemas/SocialLinksView" },
+          "avatarUrl": { "type": ["string", "null"] }
+        },
+        "required": ["avatarUrl", "birthDate", "email", "id", "links", "name", "presentation", "username"]
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": { "type": "string", "minLength": 1 },
+          "newPassword": { "type": "string", "maxLength": 72, "minLength": 8 }
+        },
+        "required": ["currentPassword", "newPassword"]
+      },
+      "SkillRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 80, "minLength": 0 },
+          "description": { "type": "string", "maxLength": 500, "minLength": 0 },
+          "icon": { "type": "string", "maxLength": 80, "minLength": 0 }
+        },
+        "required": ["description", "icon", "name"]
+      },
+      "SkillResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "icon": { "type": "string" }
+        },
+        "required": ["description", "icon", "id", "name", "ownerId"]
+      },
+      "RecommendationRequest": {
+        "type": "object",
+        "properties": {
+          "description": { "type": "string", "maxLength": 2000, "minLength": 0 },
+          "relationship": { "type": "string", "maxLength": 120, "minLength": 0 }
+        },
+        "required": ["description", "relationship"]
+      },
+      "RecommendationResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "recipientId": { "type": "string", "format": "uuid" },
+          "author": { "$ref": "#/components/schemas/UserSummary" },
+          "description": { "type": "string" },
+          "relationship": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["author", "createdAt", "description", "id", "recipientId", "relationship"]
+      },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "username": { "type": "string" },
+          "avatarUrl": { "type": ["string", "null"] }
+        },
+        "required": ["avatarUrl", "id", "name", "username"]
+      },
+      "PostRequest": {
+        "type": "object",
+        "properties": { "content": { "type": "string", "maxLength": 3000, "minLength": 0 } },
+        "required": ["content"]
+      },
+      "PostView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "author": { "$ref": "#/components/schemas/UserSummary" },
+          "content": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "editedAt": { "type": ["string", "null"], "format": "date-time" },
+          "likeCount": { "type": "integer", "format": "int32" },
+          "commentCount": { "type": "integer", "format": "int32" },
+          "likedByMe": { "type": "boolean" }
+        },
+        "required": ["author", "commentCount", "content", "createdAt", "editedAt", "id", "likeCount", "likedByMe"]
+      },
+      "LikeState": {
+        "type": "object",
+        "properties": {
+          "postId": { "type": "string", "format": "uuid" },
+          "likeCount": { "type": "integer", "format": "int32" },
+          "likedByMe": { "type": "boolean" }
+        },
+        "required": ["likeCount", "likedByMe", "postId"]
+      },
+      "CurriculumRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 80, "minLength": 0 },
+          "tag": { "type": "string", "maxLength": 80, "minLength": 0 },
+          "image": { "type": "string", "maxLength": 2048, "minLength": 0 }
+        },
+        "required": ["image", "name", "tag"]
+      },
+      "CurriculumResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "tag": { "type": "string" },
+          "image": { "type": "string" }
+        },
+        "required": ["id", "image", "name", "ownerId", "tag"]
+      },
+      "BlogRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 160, "minLength": 0 },
+          "description": { "type": "string", "maxLength": 500, "minLength": 0 },
+          "content": { "type": "string", "maxLength": 100000, "minLength": 0 },
+          "image": { "type": "string", "maxLength": 2048, "minLength": 0 }
+        },
+        "required": ["content", "description", "title"]
+      },
+      "BlogResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "content": { "type": "string" },
+          "image": { "type": ["string", "null"] },
+          "publishedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["content", "description", "id", "image", "ownerId", "publishedAt", "title"]
+      },
+      "RegisterUserRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 120, "minLength": 0 },
+          "username": { "type": "string", "minLength": 1, "pattern": "^[a-zA-Z0-9_.-]{3,30}$" },
+          "email": { "type": "string", "format": "email", "maxLength": 255, "minLength": 0 },
+          "password": { "type": "string", "maxLength": 72, "minLength": 8 },
+          "birthDate": { "type": "string", "format": "date" }
+        },
+        "required": ["email", "name", "password", "username"]
+      },
+      "CommentRequest": {
+        "type": "object",
+        "properties": { "content": { "type": "string", "maxLength": 1000, "minLength": 0 } },
+        "required": ["content"]
+      },
+      "CommentView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "postId": { "type": "string", "format": "uuid" },
+          "author": { "$ref": "#/components/schemas/UserSummary" },
+          "content": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["author", "content", "createdAt", "id", "postId"]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": { "type": "string" },
+          "tokenType": { "type": "string" },
+          "expiresIn": { "type": "integer", "format": "int64" },
+          "user": { "$ref": "#/components/schemas/UserAccount" }
+        },
+        "required": ["accessToken", "expiresIn", "tokenType", "user"]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email", "minLength": 1 },
+          "password": { "type": "string", "minLength": 1 }
+        },
+        "required": ["email", "password"]
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "format": "int32", "minimum": 0 },
+          "size": { "type": "integer", "format": "int32", "minimum": 1 },
+          "sort": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["page", "size", "sort"]
+      },
+      "PageMetadata": {
+        "type": "object",
+        "properties": {
+          "size": { "type": "integer", "format": "int64" },
+          "number": { "type": "integer", "format": "int64" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "totalPages": { "type": "integer", "format": "int64" }
+        },
+        "required": ["number", "size", "totalElements", "totalPages"]
+      },
+      "PagedModelUserProfile": {
+        "type": "object",
+        "properties": {
+          "content": { "type": "array", "items": { "$ref": "#/components/schemas/UserProfile" } },
+          "page": { "$ref": "#/components/schemas/PageMetadata" }
+        },
+        "required": ["content", "page"]
+      },
+      "UserProfile": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "username": { "type": "string" },
+          "presentation": { "type": ["string", "null"] },
+          "links": { "$ref": "#/components/schemas/SocialLinksView" },
+          "avatarUrl": { "type": ["string", "null"] }
+        },
+        "required": ["avatarUrl", "id", "links", "name", "presentation", "username"]
+      },
+      "CursorPagePostView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/PostView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "CursorPageUserSummary": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/UserSummary" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "FollowStats": {
+        "type": "object",
+        "properties": {
+          "followers": { "type": "integer", "format": "int64" },
+          "following": { "type": "integer", "format": "int64" },
+          "followedByMe": { "type": "boolean" }
+        },
+        "required": ["followedByMe", "followers", "following"]
+      },
+      "BlogSummary": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "ownerId": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "image": { "type": ["string", "null"] },
+          "publishedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["description", "id", "image", "ownerId", "publishedAt", "title"]
+      },
+      "CursorPageCommentView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/CommentView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      }
+    },
+    "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } }
+  }
 }

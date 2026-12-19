@@ -9,11 +9,14 @@ src/
 ├── app/                 shell: providers, route table, layout, header, 404
 ├── features/
 │   ├── auth/            sign in/up pages, session gate, logout
-│   ├── profile/         profile page, its five sections, forms, data hooks
+│   ├── feed/            feed and post pages, composer, post cards, comments, likes
+│   ├── network/         follow button, follower lists, "who to follow"
+│   ├── search/          people search in the header
+│   ├── profile/         profile page and its sections, photo upload, forms, data hooks
 │   └── blog/            article page
 ├── shared/
 │   ├── api/             generated contract types, HTTP client, session store, errors
-│   ├── lib/             formatting and form helpers
+│   ├── lib/             formatting, linkify, infinite scroll, debounce, form helpers
 │   └── ui/              design-system primitives (Button, TextField, Modal, Section...)
 └── test/                MSW server, fixtures, render helper
 ```
@@ -32,11 +35,14 @@ flowchart LR
 
 The OpenAPI spec is committed, and the TypeScript types are generated from it. Calling an endpoint that doesn't exist, or sending the wrong body, is a compile error. The legacy app called about 20 endpoints that never existed (BUG-11). CI regenerates the types and fails if they drift from the committed spec.
 
-Generating the client already surfaced two contract defects in the API, both fixed there: the authenticated user's id was published as a query parameter, and response fields were published as optional.
+Generating the client already surfaced two contract defects in the API, both fixed there: the authenticated user's id was published as a query parameter, and response fields were published as optional. The API now also publishes which fields can be `null`, so the generated types need no hand-written overrides.
 
 ## Data flow
 
-- **Server state** lives in TanStack Query. Keys: `["profile", username]` and `["users", userId, section]`. Mutations invalidate exactly the section they change.
+- **Server state** lives in TanStack Query. Keys: `["profile", username]`, `["users", userId, section]`, `["posts", ...]` and `["network", ...]`. Mutations invalidate exactly what they change.
+- **Lists that grow** (feed, a profile's posts, comments, followers) use `useInfiniteQuery` over the API's cursor pages. A sentinel observed with `IntersectionObserver` loads the next page 600 px before the reader reaches the end; a "Carregar mais" button remains for keyboard users.
+- **New posts never push the page.** The feed checks for a newer first post every minute and shows a "Novos posts" button; the reader decides when to jump.
+- **Optimistic updates** where the answer is predictable: like and follow change on click, then take the server's numbers, and roll back with a toast if the request fails. Requests for the same post or person run one at a time (mutation `scope`), so fast double clicks cannot arrive out of order. A new post is placed at the top of the cached lists instead of refetching them.
 - **Each feature's `api.ts`** is the only code that calls the HTTP client (rule F2). Components consume hooks.
 - **Errors** come back as RFC 9457 Problem Details and become `ApiError`. Field errors are mapped straight onto the form fields (`applyServerErrors`).
 - **Client errors are not retried** (4xx); network and 5xx are retried twice.

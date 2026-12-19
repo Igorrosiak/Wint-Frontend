@@ -90,3 +90,37 @@ export function recommendationsFor(recipientId: string) {
     remove: async (id) => unwrap(await api.DELETE("/api/v1/recommendations/{id}", byId(id))),
   });
 }
+
+export const AVATAR_TYPES = ["image/jpeg", "image/png"];
+export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Upload or removal of the signed-in user's photo. The new URL reaches every place that shows it:
+ * the session (header), the profile, and the posts already on screen.
+ */
+export function useAvatar(username: string) {
+  const queryClient = useQueryClient();
+  const onSuccess = (account: UserAccount) => {
+    sessionStore.updateUser(account);
+    queryClient.setQueryData<UserProfile>(profileKeys.profile(username),
+      (profile) => profile && { ...profile, avatarUrl: account.avatarUrl });
+    void queryClient.invalidateQueries({ queryKey: ["posts"] });
+  };
+  const upload = useMutation({
+    mutationFn: async (file: File) => unwrap(await api.PUT("/api/v1/users/me/avatar", {
+      // The generated type describes the binary part as a string; the browser sends the File itself.
+      body: { file: file as unknown as string },
+      bodySerializer: () => {
+        const form = new FormData();
+        form.append("file", file);
+        return form;
+      },
+    })),
+    onSuccess,
+  });
+  const remove = useMutation({
+    mutationFn: async () => unwrap(await api.DELETE("/api/v1/users/me/avatar")),
+    onSuccess,
+  });
+  return { upload, remove };
+}
