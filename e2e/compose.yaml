@@ -1,0 +1,54 @@
+# The whole system, isolated from the development stack, for the end-to-end tests:
+#   npm run e2e:up && npm run e2e && npm run e2e:down
+# The API is built from a Wint-API checkout: ../../Wint-API by default, WINT_API_DIR in CI.
+name: wint-e2e
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wint
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: e2e
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wint"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  media:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: wint-media
+
+  mail:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "18025:8025"
+
+  api:
+    build: ${WINT_API_DIR:-../../Wint-API}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/wint
+      DB_USER: postgres
+      DB_PASSWORD: e2e
+      JWT_SECRET: e2e-secret-with-at-least-thirty-two-characters
+      COOKIE_SECURE: "false"
+      APP_URL: http://localhost:18080
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      STORAGE_ENDPOINT: http://media:9090
+      STORAGE_ACCESS_KEY: e2e
+      STORAGE_SECRET_KEY: e2e
+      STORAGE_PATH_STYLE: "true"
+      # Every test signs up from the same address; rate limiting has its own API tests.
+      WINT_RATELIMIT_ENABLED: "false"
+
+  web:
+    build: ..
+    depends_on: [api]
+    ports:
+      - "18080:80"
