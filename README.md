@@ -13,6 +13,7 @@ Web app for **Wint**, a social network where tech professionals publish their po
 - **Contract-first API client**: types generated from the API's OpenAPI spec, so a wrong call doesn't compile ([ADR-0001](docs/adr/0001-contract-first-api-client.md))
 - **Secure session**: access token in memory only, refresh token in an `HttpOnly` cookie ([ADR-0002](docs/adr/0002-in-memory-session.md))
 - **A real social feed**: infinite scroll over cursor pages, optimistic likes and follows with rollback, comments, people search and profile photos
+- **Live notifications** over Server-Sent Events, with reconnection, a "N novos posts" pill and an unread badge kept in sync across tabs
 - **Feature-based architecture** with boundaries checked on every build ([architecture](docs/architecture.md))
 - **Quality gates that fail the build**: no god files, dependency rules, strict types, ≥ 80% coverage ([rules](docs/architecture-rules.md))
 

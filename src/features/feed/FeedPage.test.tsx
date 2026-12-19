@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { liveEvents } from "../../shared/api/live";
 import { ada, grace, pageOf, postBy, postId } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { API, problem, server } from "../../test/server";
@@ -103,5 +105,23 @@ describe("FeedPage", () => {
 
     expect(await screen.findByRole("button", { name: /Novos posts/ })).toBeInTheDocument();
     expect(postId(7) > postId(2)).toBe(true);
+  });
+
+  it("counts new posts from people you follow as they are published, and shows them on demand", async () => {
+    let published = false;
+    server.use(http.get(`${API}/feed`, () =>
+      HttpResponse.json(pageOf(published ? [postBy(grace, 8), postBy(grace, 2)] : [postBy(grace, 2)]))));
+    renderRoute("/feed", ada);
+    expect(await screen.findByText("Post 2 by Grace Hopper")).toBeInTheDocument();
+
+    published = true;
+    act(() => {
+      liveEvents.emit("post", { postId: postId(8), authorId: grace.id });
+      liveEvents.emit("post", { postId: postId(1), authorId: grace.id }); // older than what is shown
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Mostrar 1 novo post" }));
+
+    expect(await screen.findByText("Post 8 by Grace Hopper")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /novo post/ })).not.toBeInTheDocument();
   });
 });

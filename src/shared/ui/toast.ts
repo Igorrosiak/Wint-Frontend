@@ -1,4 +1,4 @@
-export type Toast = { id: number; message: string; tone: "error" | "success" };
+export type Toast = { id: number; message: string; tone: "error" | "success" | "info" };
 
 let toasts: Toast[] = [];
 let nextId = 1;
@@ -25,5 +25,6 @@ export const toastStore = {
   getSnapshot: () => toasts,
   error: (message: string) => show(message, "error"),
   success: (message: string) => show(message, "success"),
+  info: (message: string) => show(message, "info"),
   dismiss: (id: number) => publish(toasts.filter((toast) => toast.id !== id)),
 };

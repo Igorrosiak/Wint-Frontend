@@ -4,6 +4,19 @@ import { ada, blogPost, grace, pageOf, postBy, profileOf, recommendation, skill,
 
 export const API = "/api/v1";
 
+/** A live event stream that stays open after its events, like the real one. */
+export const eventStream = (...events: { event: string; data: unknown }[]) => {
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const { event, data } of events) {
+        controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      }
+    },
+  });
+  return new HttpResponse(body, { headers: { "Content-Type": "text/event-stream" } });
+};
+
 export const problem = (status: number, detail: string, errors?: Record<string, string>) =>
   HttpResponse.json({ status, detail, ...(errors && { errors }) }, { status });
 
@@ -26,6 +39,10 @@ export const handlers = [
   http.get(`${API}/users/:id/follow-stats`, () => HttpResponse.json({ followers: 3, following: 2, followedByMe: false })),
   http.get(`${API}/feed`, () => HttpResponse.json(pageOf([postBy(grace, 2)]))),
   http.get(`${API}/posts`, () => HttpResponse.json(pageOf([postBy(grace, 2), postBy(ada, 1)]))),
+  http.get(`${API}/stream`, () => eventStream({ event: "ready", data: {} })),
+  http.get(`${API}/notifications/unread-count`, () => HttpResponse.json({ count: 0 })),
+  http.get(`${API}/notifications`, () => HttpResponse.json(pageOf([]))),
+  http.put(`${API}/notifications/read`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/blogs/:id`, () => HttpResponse.json(blogPost)),
 ];
 

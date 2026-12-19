@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { toastStore } from "./toast";
 
-const tones = { error: "bg-red-600", success: "bg-ink-900" };
+const tones = { error: "bg-red-600", success: "bg-ink-900", info: "bg-brand-700" };
 
 export function Toaster() {
   const toasts = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot);
