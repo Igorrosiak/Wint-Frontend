@@ -11,3 +11,7 @@ npm-debug.log*
 !.vscode/extensions.json
 .idea
 *.tsbuildinfo
+
+# Playwright
+playwright-report/
+test-results/

@@ -17,7 +17,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
     "lint": "eslint . --max-warnings 0",
     "lint:deps": "depcruise src",
     "format": "prettier --write src",
@@ -26,10 +26,14 @@
     "test:coverage": "vitest run --coverage",
     "api:generate": "openapi-typescript openapi/wint-api.json -o src/shared/api/schema.gen.ts",
     "api:pull": "curl -sf http://localhost:8080/v3/api-docs -o openapi/wint-api.json && prettier --write openapi/wint-api.json && npm run api:generate",
-    "verify": "npm run typecheck && npm run lint && npm run lint:deps && npm run test:coverage && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm run lint:deps && npm run test:coverage && npm run build",
+    "e2e:up": "docker compose -f e2e/compose.yaml up -d --build",
+    "e2e": "playwright test",
+    "e2e:down": "docker compose -f e2e/compose.yaml down -v"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

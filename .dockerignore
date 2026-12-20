@@ -2,3 +2,5 @@ node_modules
 dist
 coverage
 .git
+playwright-report
+test-results

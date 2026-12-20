@@ -21,6 +21,8 @@ npm run verify         # typecheck, lint, dependency rules, coverage, build
 
 Tests render the real route table and mock the network with MSW (`src/test/server.ts`). Any request without a handler fails the test.
 
+End-to-end tests run a real browser against the whole system: see [e2e](e2e.md).
+
 ## Updating the API client
 
 After the API changes its contract:

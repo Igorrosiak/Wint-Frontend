@@ -6,7 +6,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "src/shared/api/schema.gen.ts"] },
+  { ignores: ["dist", "coverage", "playwright-report", "test-results", "src/shared/api/schema.gen.ts"] },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.strict],
@@ -32,6 +32,12 @@ export default tseslint.config(
     // Route table, not a component module: lazy page declarations are expected here.
     files: ["src/app/router.tsx"],
     rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    // Playwright runs in Node; a scenario reads top to bottom, so long tests are fine there.
+    files: ["e2e/**", "playwright.config.ts"],
+    languageOptions: { globals: globals.node },
+    rules: { "max-lines-per-function": "off", "react-hooks/rules-of-hooks": "off" },
   },
   {
     files: ["**/*.test.{ts,tsx}", "src/test/**"],

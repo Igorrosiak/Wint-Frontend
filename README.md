@@ -14,6 +14,7 @@ Web app for **Wint**, a social network where tech professionals publish their po
 - **Secure session**: access token in memory only, refresh token in an `HttpOnly` cookie ([ADR-0002](docs/adr/0002-in-memory-session.md))
 - **A real social feed**: infinite scroll over cursor pages, optimistic likes and follows with rollback, comments, people search and profile photos
 - **Live notifications** over Server-Sent Events, with reconnection, a "N novos posts" pill and an unread badge kept in sync across tabs
+- **End-to-end tests** with Playwright against the production images of both repos, in CI on every PR ([e2e](docs/e2e.md))
 - **Feature-based architecture** with boundaries checked on every build ([architecture](docs/architecture.md))
 - **Quality gates that fail the build**: no god files, dependency rules, strict types, ≥ 80% coverage ([rules](docs/architecture-rules.md))
 
