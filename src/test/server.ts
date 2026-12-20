@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, ws } from "msw";
 import { setupServer } from "msw/node";
 import { ada, blogPost, grace, pageOf, postBy, profileOf, recommendation, skill, tokenFor, work } from "./fixtures";
 
@@ -19,6 +19,15 @@ export const eventStream = (...events: { event: string; data: unknown }[]) => {
 
 export const problem = (status: number, detail: string, errors?: Record<string, string>) =>
   HttpResponse.json({ status, detail, ...(errors && { errors }) }, { status });
+
+/** The message socket: answers the auth frame with "ready", like the real one. */
+export const messageSocketLink = ws.link(/\/api\/v1\/ws$/);
+
+const messageSocketHandler = messageSocketLink.addEventListener("connection", ({ client }) => {
+  client.addEventListener("message", (event) => {
+    if (typeof event.data === "string" && event.data.includes("\"auth\"")) client.send(JSON.stringify({ type: "ready" }));
+  });
+});
 
 /** Default happy-path API. Tests override single endpoints with server.use(...). */
 export const handlers = [
@@ -54,6 +63,10 @@ export const handlers = [
   http.get(`${API}/notifications`, () => HttpResponse.json(pageOf([]))),
   http.put(`${API}/notifications/read`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${API}/blogs/:id`, () => HttpResponse.json(blogPost)),
+  http.get(`${API}/conversations/unread-count`, () => HttpResponse.json({ count: 0 })),
+  http.get(`${API}/conversations`, () => HttpResponse.json(pageOf([]))),
+  http.get(`${API}/conversations/with/:userId`, () => problem(404, "Conversation not found")),
+  messageSocketHandler,
 ];
 
 export const server = setupServer(...handlers);

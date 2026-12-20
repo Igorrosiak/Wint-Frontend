@@ -24,6 +24,8 @@ export type Report = Schemas["ReportView"];
 export type ReportReason = Schemas["ReportRequest"]["reason"];
 export type ReportVerdict = Schemas["ReportDecision"]["verdict"];
 export type GitHubOverview = Schemas["GitHubOverview"];
+export type Conversation = Schemas["ConversationView"];
+export type Message = Schemas["MessageView"];
 
 /** Payloads of the live event stream (GET /api/v1/stream), by event name. */
 export type LiveEventMap = {
@@ -31,6 +33,15 @@ export type LiveEventMap = {
   notification: Schemas["LiveNotification"];
   post: Schemas["LivePost"];
   read: Schemas["UnreadCount"];
+};
+
+/** Frames pushed by the message socket (/api/v1/ws), by type. */
+export type SocketEventMap = {
+  ready: { type: "ready" };
+  message: { type: "message"; message: Message };
+  typing: { type: "typing"; conversationId: string; userId: string };
+  read: { type: "read"; conversationId: string; userId: string; messageId: string };
+  error: { type: "error"; code: string };
 };
 
 /** One page of a cursor-paginated list: send `nextCursor` back as `cursor`; null on the last page. */
