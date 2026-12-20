@@ -8,6 +8,7 @@ import { NotFoundPage } from "./NotFoundPage";
 const ProfilePage = lazy(() => import("../features/profile/pages").then((m) => ({ default: m.ProfilePage })));
 const BlogPostPage = lazy(() => import("../features/blog/pages").then((m) => ({ default: m.BlogPostPage })));
 const FeedPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.FeedPage })));
+const HashtagPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.HashtagPage })));
 const PostPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.PostPage })));
 const NotificationsPage = lazy(() =>
   import("../features/notifications/pages").then((m) => ({ default: m.NotificationsPage })));
@@ -35,6 +36,7 @@ export const routes = [
     children: [
       { path: "/feed", element: <FeedPage /> },
       { path: "/posts/:id", element: <PostPage /> },
+      { path: "/tags/:tag", element: <HashtagPage /> },
       { path: "/notifications", element: <NotificationsPage /> },
       { path: "/settings/blocked", element: <BlockedUsersPage /> },
       { path: "/admin/reports", element: <AdminReportsPage /> },

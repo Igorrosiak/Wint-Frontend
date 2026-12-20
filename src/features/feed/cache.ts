@@ -1,14 +1,27 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { CursorPage, Post } from "../../shared/api/types";
 
-export type FeedScope = { kind: "feed" } | { kind: "explore" } | { kind: "user"; userId: string };
+export type FeedScope =
+  | { kind: "feed" }
+  | { kind: "explore" }
+  | { kind: "user"; userId: string }
+  | { kind: "tag"; tag: string };
 export type PostPages = InfiniteData<CursorPage<Post>, string | undefined>;
 
 export const postKeys = {
   all: ["posts"] as const,
   lists: ["posts", "list"] as const,
-  list: (scope: FeedScope) =>
-    scope.kind === "user" ? (["posts", "list", "user", scope.userId] as const) : (["posts", "list", scope.kind] as const),
+  tagged: ["posts", "list", "tag"] as const,
+  list: (scope: FeedScope) => {
+    switch (scope.kind) {
+      case "user":
+        return ["posts", "list", "user", scope.userId] as const;
+      case "tag":
+        return ["posts", "list", "tag", scope.tag] as const;
+      default:
+        return ["posts", "list", scope.kind] as const;
+    }
+  },
   head: (scope: FeedScope) => ["posts", "head", ...postKeys.list(scope).slice(2)] as const,
   detail: (id: string) => ["posts", "detail", id] as const,
   comments: (id: string) => ["posts", "comments", id] as const,

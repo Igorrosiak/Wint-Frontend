@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { liveEvents } from "../../shared/api/live";
-import { ada, grace, notificationFrom, pageOf } from "../../test/fixtures";
+import { ada, grace, notificationFrom, pageOf, postId } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { API, eventStream, server } from "../../test/server";
 
@@ -38,6 +38,7 @@ describe("notifications", () => {
     server.use(
       http.get(`${API}/notifications/unread-count`, () => HttpResponse.json({ count: markedRead ? 0 : 2 })),
       http.get(`${API}/notifications`, () => HttpResponse.json(pageOf([
+        { ...notificationFrom(grace, "MENTIONED", 4), commentId: "c1" },
         notificationFrom(grace, "USER_FOLLOWED", 3),
         notificationFrom(grace, "POST_COMMENTED", 2),
         notificationFrom(grace, "POST_LIKED", 1, true),
@@ -50,11 +51,13 @@ describe("notifications", () => {
     renderRoute("/notifications", ada);
 
     const items = await screen.findAllByRole("listitem");
-    expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent("Grace Hopper começou a seguir você (nova)");
-    expect(within(items[0] as HTMLElement).getByRole("link")).toHaveAttribute("href", "/profile/grace");
-    expect(items[1]).toHaveTextContent("comentou no seu post (nova)“Excerpt 2”");
-    expect(items[2]).not.toHaveTextContent("(nova)");
+    expect(items).toHaveLength(4);
+    expect(items[0]).toHaveTextContent("Grace Hopper mencionou você em um comentário (nova)“Excerpt 4”");
+    expect(within(items[0] as HTMLElement).getByRole("link")).toHaveAttribute("href", `/posts/${postId(1)}`);
+    expect(items[1]).toHaveTextContent("Grace Hopper começou a seguir você (nova)");
+    expect(within(items[1] as HTMLElement).getByRole("link")).toHaveAttribute("href", "/profile/grace");
+    expect(items[2]).toHaveTextContent("comentou no seu post (nova)“Excerpt 2”");
+    expect(items[3]).not.toHaveTextContent("(nova)");
     await waitFor(() => expect(markedRead).toBe(true));
     await waitFor(() => expect(bell()).toHaveAccessibleName("Notificações"));
   });

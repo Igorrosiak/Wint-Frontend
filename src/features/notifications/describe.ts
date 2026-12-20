@@ -8,6 +8,8 @@ export function describe(notification: Notification): { action: string; href: st
       return { action: "curtiu seu post", href: post };
     case "POST_COMMENTED":
       return { action: "comentou no seu post", href: post };
+    case "MENTIONED":
+      return { action: notification.commentId ? "mencionou você em um comentário" : "mencionou você em um post", href: post };
     case "USER_FOLLOWED":
       return { action: "começou a seguir você", href: `/profile/${notification.actor.username}` };
   }

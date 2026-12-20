@@ -760,6 +760,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hashtags/{tag}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tagged"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hashtags/trending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["trending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/feed": {
         parameters: {
             query?: never;
@@ -1088,10 +1120,12 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            type: "POST_LIKED" | "POST_COMMENTED" | "USER_FOLLOWED";
+            type: "POST_LIKED" | "POST_COMMENTED" | "USER_FOLLOWED" | "MENTIONED";
             actor: components["schemas"]["UserSummary"];
             /** Format: uuid */
             postId: string | null;
+            /** Format: uuid */
+            commentId: string | null;
             excerpt: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -1114,6 +1148,13 @@ export interface components {
         CursorPageNotificationView: {
             items: components["schemas"]["NotificationView"][];
             nextCursor: string | null;
+        };
+        TrendingTag: {
+            tag: string;
+            /** Format: int64 */
+            people: number;
+            /** Format: int64 */
+            posts: number;
         };
         CursorPageReportView: {
             items: components["schemas"]["ReportView"][];
@@ -2629,6 +2670,51 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    tagged: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path: {
+                tag: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPagePostView"];
+                };
+            };
+        };
+    };
+    trending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrendingTag"][];
                 };
             };
         };
