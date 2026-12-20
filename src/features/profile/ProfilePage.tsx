@@ -6,6 +6,7 @@ import { useSession } from "../auth";
 import { BlockedNotice } from "../moderation";
 import { useProfile } from "./api";
 import { BlogsSection } from "./components/BlogsSection";
+import { GitHubSection } from "./components/GitHubSection";
 import { HeroBanner } from "./components/HeroBanner";
 import { PostsSection } from "./components/PostsSection";
 import { ProfileCompleteness } from "./components/ProfileCompleteness";
@@ -53,6 +54,7 @@ export function ProfilePage() {
       <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
       <SkillsSection {...sectionProps} />
       <PortfolioSection {...sectionProps} />
+      <GitHubSection userId={profile.id} githubLink={profile.links.github} isOwner={sectionProps.isOwner} />
       <WorksSection {...sectionProps} />
       <BlogsSection {...sectionProps} />
       <RecommendationsSection {...sectionProps} />

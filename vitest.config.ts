@@ -9,6 +9,9 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
     css: false,
+    // Above Testing Library's 5 s waits (src/test/setup.ts), so a slow wait fails with its own message,
+    // not with a test timeout, when the machine is busy.
+    testTimeout: 15_000,
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

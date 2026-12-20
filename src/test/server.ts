@@ -42,6 +42,8 @@ export const handlers = [
   http.get(`${API}/users/:id/blogs`, () => HttpResponse.json([blogPost])),
   http.get(`${API}/users/:id/recommendations`, () => HttpResponse.json([recommendation])),
   http.get(`${API}/users/:id/posts`, () => HttpResponse.json(pageOf([postBy(ada, 1)]))),
+  http.get(`${API}/users/:id/github`, () =>
+    HttpResponse.json({ status: 404, detail: "This profile links no GitHub account", code: "github.not-linked" }, { status: 404 })),
   http.get(`${API}/users/:id/follow-stats`, () => HttpResponse.json({ followers: 3, following: 2, followedByMe: false })),
   http.get(`${API}/feed`, () => HttpResponse.json(pageOf([postBy(grace, 2)]))),
   http.get(`${API}/posts`, () => HttpResponse.json(pageOf([postBy(grace, 2), postBy(ada, 1)]))),

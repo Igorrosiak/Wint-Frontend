@@ -5,17 +5,21 @@ export type ProblemDetails = {
   status: number;
   detail?: string;
   errors?: Record<string, string>;
+  /** Stable error code (e.g. "github.not-linked") for clients that react to a specific error. */
+  code?: string;
 };
 
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string>;
+  readonly code: string | undefined;
 
   constructor(problem: ProblemDetails) {
     super(problem.detail ?? problem.title ?? `Request failed with status ${problem.status}`);
     this.name = "ApiError";
     this.status = problem.status;
     this.fieldErrors = problem.errors ?? {};
+    this.code = problem.code;
   }
 }
 
