@@ -20,6 +20,9 @@ export type FollowStats = Schemas["FollowStats"];
 export type TokenResponse = Schemas["TokenResponse"];
 export type Notification = Schemas["NotificationView"];
 export type UnreadCount = Schemas["UnreadCount"];
+export type Report = Schemas["ReportView"];
+export type ReportReason = Schemas["ReportRequest"]["reason"];
+export type ReportVerdict = Schemas["ReportDecision"]["verdict"];
 
 /** Payloads of the live event stream (GET /api/v1/stream), by event name. */
 export type LiveEventMap = {

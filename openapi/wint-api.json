@@ -95,6 +95,37 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/api/v1/users/me/blocks/{userId}": {
+      "get": {
+        "tags": ["block-controller"],
+        "operationId": "status",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/BlockStatus" } } }
+          }
+        }
+      },
+      "put": {
+        "tags": ["block-controller"],
+        "operationId": "block",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      },
+      "delete": {
+        "tags": ["block-controller"],
+        "operationId": "unblock",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/v1/users/me/avatar": {
       "put": {
         "tags": ["user-controller"],
@@ -324,6 +355,20 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/api/v1/admin/reports/{id}": {
+      "put": {
+        "tags": ["report-controller"],
+        "operationId": "decide",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportDecision" } } },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/v1/works": {
       "post": {
         "tags": ["work-controller"],
@@ -368,6 +413,20 @@
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
           }
         }
+      }
+    },
+    "/api/v1/users/{userId}/report": {
+      "post": {
+        "tags": ["report-controller"],
+        "operationId": "reportUser",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportRequest" } } },
+          "required": true
+        },
+        "responses": { "202": { "description": "Accepted" } }
       }
     },
     "/api/v1/users/{userId}/recommendations": {
@@ -503,6 +562,20 @@
         }
       }
     },
+    "/api/v1/posts/{id}/report": {
+      "post": {
+        "tags": ["post-controller"],
+        "operationId": "report",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportRequest" } } },
+          "required": true
+        },
+        "responses": { "202": { "description": "Accepted" } }
+      }
+    },
     "/api/v1/curriculums": {
       "post": {
         "tags": ["curriculum-controller"],
@@ -517,6 +590,20 @@
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CurriculumResponse" } } }
           }
         }
+      }
+    },
+    "/api/v1/comments/{id}/report": {
+      "post": {
+        "tags": ["comment-controller"],
+        "operationId": "report_1",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportRequest" } } },
+          "required": true
+        },
+        "responses": { "202": { "description": "Accepted" } }
       }
     },
     "/api/v1/blogs": {
@@ -789,6 +876,27 @@
         }
       }
     },
+    "/api/v1/users/me/blocks": {
+      "get": {
+        "tags": ["block-controller"],
+        "operationId": "blocked",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageUserSummary" } } }
+          }
+        }
+      }
+    },
     "/api/v1/stream": {
       "get": {
         "tags": ["notification-controller"],
@@ -873,6 +981,27 @@
           "200": {
             "description": "OK",
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "tags": ["report-controller"],
+        "operationId": "queue",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageReportView" } } }
           }
         }
       }
@@ -967,7 +1096,8 @@
           "presentation": { "type": ["string", "null"] },
           "links": { "$ref": "#/components/schemas/SocialLinksView" },
           "avatarUrl": { "type": ["string", "null"] },
-          "emailVerified": { "type": "boolean" }
+          "emailVerified": { "type": "boolean" },
+          "role": { "type": "string" }
         },
         "required": [
           "avatarUrl",
@@ -978,6 +1108,7 @@
           "links",
           "name",
           "presentation",
+          "role",
           "username"
         ]
       },
@@ -1110,6 +1241,11 @@
         },
         "required": ["content", "description", "id", "image", "ownerId", "publishedAt", "title"]
       },
+      "ReportDecision": {
+        "type": "object",
+        "properties": { "verdict": { "type": "string", "enum": ["DISMISS", "REMOVE"] } },
+        "required": ["verdict"]
+      },
       "RegisterUserRequest": {
         "type": "object",
         "properties": {
@@ -1120,6 +1256,17 @@
           "birthDate": { "type": "string", "format": "date" }
         },
         "required": ["email", "name", "password", "username"]
+      },
+      "ReportRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": ["SPAM", "HARASSMENT", "HATE", "MISINFORMATION", "INAPPROPRIATE", "OTHER"]
+          },
+          "details": { "type": ["string", "null"], "maxLength": 1000, "minLength": 0 }
+        },
+        "required": ["reason"]
       },
       "CommentRequest": {
         "type": "object",
@@ -1249,6 +1396,7 @@
         },
         "required": ["description", "id", "image", "ownerId", "publishedAt", "title"]
       },
+      "BlockStatus": { "type": "object", "properties": { "blocked": { "type": "boolean" } }, "required": ["blocked"] },
       "LiveNotification": {
         "type": "object",
         "properties": {
@@ -1298,6 +1446,44 @@
           "nextCursor": { "type": ["string", "null"] }
         },
         "required": ["items", "nextCursor"]
+      },
+      "CursorPageReportView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReportView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "ReportView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "targetType": { "type": "string", "enum": ["POST", "COMMENT", "USER"] },
+          "targetId": { "type": "string", "format": "uuid" },
+          "targetOwner": { "anyOf": [{ "$ref": "#/components/schemas/UserSummary" }, { "type": "null" }] },
+          "snapshot": { "type": "string" },
+          "reason": {
+            "type": "string",
+            "enum": ["SPAM", "HARASSMENT", "HATE", "MISINFORMATION", "INAPPROPRIATE", "OTHER"]
+          },
+          "details": { "type": ["string", "null"] },
+          "reporter": { "anyOf": [{ "$ref": "#/components/schemas/UserSummary" }, { "type": "null" }] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "openReportsOnTarget": { "type": "integer", "format": "int64" }
+        },
+        "required": [
+          "createdAt",
+          "details",
+          "id",
+          "openReportsOnTarget",
+          "reason",
+          "reporter",
+          "snapshot",
+          "targetId",
+          "targetOwner",
+          "targetType"
+        ]
       }
     },
     "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } }

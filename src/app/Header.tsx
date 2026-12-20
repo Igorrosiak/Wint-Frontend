@@ -27,6 +27,11 @@ export function Header() {
         </NavLink>
         {session.status === "authenticated" ? (
           <div className="flex items-center gap-2">
+            {session.user.role === "ADMIN" && (
+              <NavLink to="/admin/reports" className="rounded-lg px-3 py-2 font-medium text-gray-600 hover:text-gray-900">
+                Moderação
+              </NavLink>
+            )}
             <NotificationBell />
             <Link to={`/profile/${session.user.username}`} aria-label="Meu perfil" title="Meu perfil">
               <Avatar name={session.user.name} url={session.user.avatarUrl} size="sm" />
