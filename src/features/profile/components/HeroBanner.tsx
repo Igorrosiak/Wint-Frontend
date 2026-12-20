@@ -7,13 +7,14 @@ import { BlockButton, ReportButton } from "../../moderation";
 import { FollowButton, FollowStatsBar } from "../../network";
 import { AvatarEditor } from "./AvatarEditor";
 import { EditProfileDialog } from "./EditProfileDialog";
+import { ResumeActions } from "./ResumeActions";
 import { useDialog } from "./useDialog";
 
 type HeroBannerProps = { profile: UserProfile; isOwner: boolean; signedIn: boolean };
 
 const sections = [
   ["#posts", "Posts"], ["#skills", "Skills"], ["#portfolio", "Portfolio"], ["#works", "Experiências"],
-  ["#blog", "Blog"], ["#recommendations", "Recomendações"],
+  ["#github", "GitHub"], ["#blog", "Blog"], ["#recommendations", "Recomendações"],
 ] as const;
 
 export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
@@ -33,6 +34,7 @@ export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
             {isOwner && <Link to="/settings/blocked" className="text-sm text-gray-500 hover:underline">Pessoas bloqueadas</Link>}
             {!isOwner && signedIn && <FollowButton userId={profile.id} name={profile.name} />}
             <SocialLinks links={profile.links} size={28} />
+            <ResumeActions username={profile.username} isOwner={isOwner} />
             {!isOwner && signedIn && (
               <span className="flex items-center gap-1">
                 <BlockButton userId={profile.id} name={profile.name} />

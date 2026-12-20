@@ -100,3 +100,7 @@ The post and comment editors suggest people while an `@` name is being typed (`M
 ## GitHub on the profile
 
 When a profile links a GitHub account, the profile shows its most starred repositories, its main languages and its counts (`GitHubSection`), read from the API, which caches GitHub's answers (see the API's ADR-0013). Visitors see the section only once there is data, so the page does not jump while it loads. The owner also sees it load or fail, and is told when GitHub does not know the linked account. `ApiError.code` carries the API's error code (`github.not-linked`, `github.missing`) for cases like this.
+
+## Résumé and public link
+
+Every profile offers its résumé as a PDF, and its owner can copy a public link, `/u/{username}`. Both are served by the API (see its ADR-0014). The public link is plain HTML with Open Graph tags, because link previews run no JavaScript and would see an empty SPA shell. nginx (and Vite's proxy in development) sends `/u/` to the API, so the link stays on the app's domain. The front end only links to them.

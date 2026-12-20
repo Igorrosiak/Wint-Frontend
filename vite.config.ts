@@ -9,6 +9,8 @@ export default defineConfig({
     // Same-origin API calls in development, so the HttpOnly refresh cookie just works.
     proxy: {
       "/api": "http://localhost:8080",
+      // Public profile pages are rendered by the API (Open Graph tags for link previews).
+      "/u/": "http://localhost:8080",
     },
   },
 });
