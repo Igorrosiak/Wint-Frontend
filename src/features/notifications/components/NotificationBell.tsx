@@ -30,7 +30,7 @@ export function NotificationBell() {
     document.title = unread > 0 ? `(${unread}) ${TITLE}` : TITLE;
   }, [unread]);
 
-  const label = unread > 0 ? `Notificações, ${unread} não lidas` : "Notificações";
+  const label = unread > 0 ? `Notificações, ${unread} ${unread === 1 ? "não lida" : "não lidas"}` : "Notificações";
   return (
     <NavLink to="/notifications" aria-label={label} title="Notificações"
       className={({ isActive }) => `relative rounded-lg p-2 ${isActive ? "text-brand-700" : "text-gray-600 hover:text-gray-900"}`}>

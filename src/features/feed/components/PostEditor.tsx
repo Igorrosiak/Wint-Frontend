@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { errorMessage } from "../../../shared/api/problem";
 import { Button } from "../../../shared/ui/Button";
+import { MentionTextarea } from "../../search";
 
 export const MAX_POST_LENGTH = 3000;
 
@@ -15,7 +16,7 @@ type PostEditorProps = {
   onCancel?: () => void;
 };
 
-/** Text box for writing or editing a post: live character count, Ctrl/⌘ + Enter to send. */
+/** Text box for writing or editing a post: @mention suggestions, live character count, Ctrl/⌘ + Enter to send. */
 export function PostEditor({ initial = "", label, placeholder, submitLabel, pending, error, onSubmit, onCancel }: PostEditorProps) {
   const [content, setContent] = useState(initial);
   const remaining = MAX_POST_LENGTH - content.length;
@@ -41,11 +42,11 @@ export function PostEditor({ initial = "", label, placeholder, submitLabel, pend
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-1 flex-col gap-2">
-      <textarea
+      <MentionTextarea
         aria-label={label}
         value={content}
         placeholder={placeholder}
-        onChange={(event) => setContent(event.target.value)}
+        onValueChange={setContent}
         onKeyDown={onKeyDown}
         rows={Math.min(8, Math.max(2, content.split("\n").length))}
         className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"

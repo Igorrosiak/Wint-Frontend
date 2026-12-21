@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
 import { errorMessage, unwrap } from "../../shared/api/problem";
 import type { Comment, CursorPage, LikeState, Post } from "../../shared/api/types";
@@ -17,7 +17,27 @@ async function fetchPosts(scope: FeedScope, cursor: string | undefined, limit = 
   if (scope.kind === "explore") {
     return unwrap(await api.GET("/api/v1/posts", { params: { query } }));
   }
+  if (scope.kind === "tag") {
+    return unwrap(await api.GET("/api/v1/hashtags/{tag}/posts", { params: { path: { tag: scope.tag }, query } }));
+  }
   return unwrap(await api.GET("/api/v1/users/{userId}/posts", { params: { path: { userId: scope.userId }, query } }));
+}
+
+export const trendingKey = ["hashtags", "trending"] as const;
+
+/** The tags the most people used this week; refreshed every few minutes, it moves slowly. */
+export function useTrendingTags() {
+  return useQuery({
+    queryKey: trendingKey,
+    queryFn: async () => unwrap(await api.GET("/api/v1/hashtags/trending")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** A post's tags may have changed: the tag pages and the trending list are refetched when next shown. */
+function invalidateTags(client: QueryClient) {
+  void client.invalidateQueries({ queryKey: postKeys.tagged });
+  void client.invalidateQueries({ queryKey: trendingKey });
 }
 
 export function usePosts(scope: FeedScope, enabled = true) {
@@ -53,7 +73,10 @@ export function usePublishPost() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (content: string) => unwrap(await api.POST("/api/v1/posts", { body: { content } })),
-    onSuccess: (post) => prependPost(client, post),
+    onSuccess: (post) => {
+      prependPost(client, post);
+      invalidateTags(client);
+    },
   });
 }
 
@@ -62,7 +85,10 @@ export function useEditPost(id: string) {
   return useMutation({
     mutationFn: async (content: string) =>
       unwrap(await api.PUT("/api/v1/posts/{id}", { params: { path: { id } }, body: { content } })),
-    onSuccess: (post) => updatePost(client, id, () => post),
+    onSuccess: (post) => {
+      updatePost(client, id, () => post);
+      invalidateTags(client);
+    },
   });
 }
 

@@ -90,3 +90,9 @@ The owner of a profile sees how complete it is and what is missing, each item li
 ## Moderation
 
 Signed-in users can report posts, comments and profiles (`ReportButton`, a dialog with a reason) and block people from their profile; `/settings/blocked` lists whom they blocked. A block changes almost every list (feeds, comments, suggestions, follow counts), so the app refetches everything cached afterwards instead of patching each list. Users with the `ADMIN` role see "Moderação" in the header and the queue at `/admin/reports`, where one verdict (keep or remove) resolves every report on the same item. The API enforces the role; the page only avoids a pointless request.
+
+## Mentions and hashtags
+
+`RichText` renders `@username` as a link to the profile and `#tag` as a link to `/tags/{tag}`, next to the http(s) links it already made clickable, always as React nodes, never as HTML. `shared/lib/tokens.ts` finds them with the same rules as the API's `PostText` (see the API's ADR-0012): if the two disagreed, a highlighted mention would notify nobody, or a tag link would open an empty page. Both sides have tests for the edge cases (emails, URL fragments, accents, the 10-tag limit).
+
+The post and comment editors suggest people while an `@` name is being typed (`MentionTextarea`, from the user search): arrows move through the list, Enter or Tab completes the username, Esc closes it. It stays a textbox for assistive technology, with the list tied to it through `aria-activedescendant`. The feed sidebar shows the week's trending tags. Publishing or editing a post marks the tag pages and the trending list stale, instead of guessing where the post belongs.

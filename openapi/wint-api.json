@@ -964,6 +964,42 @@
         }
       }
     },
+    "/api/v1/hashtags/{tag}/posts": {
+      "get": {
+        "tags": ["hashtag-controller"],
+        "operationId": "tagged",
+        "parameters": [
+          { "name": "tag", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/hashtags/trending": {
+      "get": {
+        "tags": ["hashtag-controller"],
+        "operationId": "trending",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TrendingTag" } } }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/feed": {
       "get": {
         "tags": ["post-controller"],
@@ -1409,14 +1445,15 @@
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid" },
-          "type": { "type": "string", "enum": ["POST_LIKED", "POST_COMMENTED", "USER_FOLLOWED"] },
+          "type": { "type": "string", "enum": ["POST_LIKED", "POST_COMMENTED", "USER_FOLLOWED", "MENTIONED"] },
           "actor": { "$ref": "#/components/schemas/UserSummary" },
           "postId": { "type": ["string", "null"], "format": "uuid" },
+          "commentId": { "type": ["string", "null"], "format": "uuid" },
           "excerpt": { "type": ["string", "null"] },
           "createdAt": { "type": "string", "format": "date-time" },
           "read": { "type": "boolean" }
         },
-        "required": ["actor", "createdAt", "excerpt", "id", "postId", "read", "type"]
+        "required": ["actor", "commentId", "createdAt", "excerpt", "id", "postId", "read", "type"]
       },
       "LivePost": {
         "type": "object",
@@ -1446,6 +1483,15 @@
           "nextCursor": { "type": ["string", "null"] }
         },
         "required": ["items", "nextCursor"]
+      },
+      "TrendingTag": {
+        "type": "object",
+        "properties": {
+          "tag": { "type": "string" },
+          "people": { "type": "integer", "format": "int64" },
+          "posts": { "type": "integer", "format": "int64" }
+        },
+        "required": ["people", "posts", "tag"]
       },
       "CursorPageReportView": {
         "type": "object",

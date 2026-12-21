@@ -5,6 +5,7 @@ import { ProfileCompletenessCard } from "../profile";
 import { Composer } from "./components/Composer";
 import { NewPostsBanner } from "./components/NewPostsBanner";
 import { PostList } from "./components/PostList";
+import { TrendingTags } from "./components/TrendingTags";
 import type { FeedScope } from "./cache";
 
 const tabs = [
@@ -44,6 +45,7 @@ export function FeedPage() {
       <aside className="hidden flex-col gap-4 lg:flex">
         {signedIn && <ProfileCompletenessCard user={session.user} />}
         {signedIn ? <WhoToFollow /> : <SignInCard />}
+        <TrendingTags />
       </aside>
     </main>
   );
