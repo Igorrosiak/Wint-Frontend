@@ -68,7 +68,9 @@ sequenceDiagram
 - The access token lives **only in memory**, and the refresh token only in an `HttpOnly` cookie, so neither is readable through `localStorage` or by injected scripts. The legacy app stored the refresh token in `localStorage` and logged the bearer token to the console.
 - A reload restores the session through the cookie, which also fixes the legacy bug where requests after a reload went out without a token.
 - Refresh and logout, the two requests authenticated by the cookie, echo the API's `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header (double-submit CSRF protection).
-- Concurrent 401s share **one** refresh request (`refreshInFlight`). The API rotates refresh tokens and treats reuse as theft, so parallel refreshes would sign the user out.
+- Concurrent 401s share **one** refresh request (`refreshInFlight`). The API rotates refresh tokens and treats reuse as theft, so parallel refreshes would sign the user out. Tabs share the cookie, so they take turns with a Web Lock.
+- Only a refusal (401 or 403) ends the session. When the API is unreachable, the user stays signed in and the next request tries again.
+- Pages that need an account sit under `RequireAuth`, which sends visitors to sign in and then back to where they were going.
 - The session is a tiny external store read with `useSyncExternalStore`, which keeps it readable outside React (the HTTP client) without a context re-render cascade.
 - Every API call sends `Accept-Language: pt-BR`: the UI is in Portuguese, so the API's error messages and the emails it sends follow the UI rather than the browser's language.
 
@@ -78,7 +80,9 @@ Password reset (`/reset-password`) and email verification (`/verify-email`) link
 
 ## Performance
 
-Each page is its own chunk (`React.lazy`). Form libraries (Zod, React Hook Form) load only with the pages that use them. The initial bundle is about 110 kB gzip.
+Each page is its own chunk (`React.lazy`). Form libraries (Zod, React Hook Form) load only with the pages that use them. The initial bundle is about 130 kB gzip.
+
+The query cache belongs to one reader: it is emptied when someone else signs in or out (`app/queryClient.ts`), since most responses depend on who asks.
 
 ## Delivery
 

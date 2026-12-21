@@ -10,7 +10,7 @@ All rules run in `npm run verify`, locally and in CI, and fail the build. To cha
 | F4 | Strict TypeScript (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`), no `any`, no `console` | The compiler catches what reviewers miss | `tsc` + ESLint |
 | F5 | No circular dependencies, no orphan modules | Dead code and cycles are where bugs hide | dependency-cruiser |
 | F6 | Hooks rules and Fast Refresh boundaries | Correct React behavior | `eslint-plugin-react-hooks`, `react-refresh` |
-| F7 | Coverage ≥ 80% lines, 75% functions, 70% branches | Safety net for refactoring; currently ~91% lines | Vitest thresholds |
+| F7 | Coverage ≥ 80% lines, 75% functions, 70% branches | Safety net for refactoring; currently ~92% lines | Vitest thresholds |
 | F8 | Generated API types match the committed OpenAPI spec | The contract is the source of truth | CI drift check |
 
 ```bash
