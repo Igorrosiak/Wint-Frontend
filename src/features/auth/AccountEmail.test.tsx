@@ -23,8 +23,10 @@ describe("forgotten password", () => {
     renderRoute("/login");
 
     await userEvent.click(await screen.findByRole("link", { name: "Esqueceu a senha?" }));
-    await userEvent.type(await screen.findByLabelText("Email"), "ada@wint.dev");
-    await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
+    // The sign-in page has an "Email" field too: wait for the new page before typing.
+    const send = await screen.findByRole("button", { name: "Enviar link" });
+    await userEvent.type(screen.getByLabelText("Email"), "ada@wint.dev");
+    await userEvent.click(send);
 
     expect(await screen.findByRole("status")).toHaveTextContent("Se houver uma conta com ada@wint.dev");
     expect(bodies).toEqual([{ email: "ada@wint.dev" }]);

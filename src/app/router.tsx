@@ -17,6 +17,10 @@ const NewConversationPage = lazy(() =>
   import("../features/messages/pages").then((m) => ({ default: m.NewConversationPage })));
 const AdminReportsPage = lazy(() =>
   import("../features/moderation/pages").then((m) => ({ default: m.AdminReportsPage })));
+const AdminSuspensionsPage = lazy(() =>
+  import("../features/moderation/pages").then((m) => ({ default: m.AdminSuspensionsPage })));
+const AccountSettingsPage = lazy(() =>
+  import("../features/settings/pages").then((m) => ({ default: m.AccountSettingsPage })));
 const BlockedUsersPage = lazy(() =>
   import("../features/moderation/pages").then((m) => ({ default: m.BlockedUsersPage })));
 const SignInPage = lazy(() => import("../features/auth/pages").then((m) => ({ default: m.SignInPage })));
@@ -44,8 +48,10 @@ export const routes = [
       { path: "/messages", element: <MessagesPage /> },
       { path: "/messages/new/:username", element: <NewConversationPage /> },
       { path: "/messages/:conversationId", element: <MessagesPage /> },
+      { path: "/settings/account", element: <AccountSettingsPage /> },
       { path: "/settings/blocked", element: <BlockedUsersPage /> },
       { path: "/admin/reports", element: <AdminReportsPage /> },
+      { path: "/admin/suspensions", element: <AdminSuspensionsPage /> },
       { path: "/profile/:username", element: <ProfilePage /> },
       { path: "/blog/:id", element: <BlogPostPage /> },
       { path: "*", element: <NotFoundPage /> },

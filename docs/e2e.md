@@ -20,6 +20,7 @@ npm run e2e:down   # stops everything and drops the data
 | `mentions.spec.ts` | A mention picked from the suggestions notifies the person live; the hashtag link lists the post |
 | `resume.spec.ts` | The résumé PDF downloads; the public link `/u/{username}` is served through nginx with its Open Graph tags and opens the full profile |
 | `messages.spec.ts` | Two browsers talk: a message from a profile reaches the other live over the WebSocket (through nginx), with the unread badge, "Visto" and "digitando..." |
-| `moderation.spec.ts` | A reported post is removed by a moderator; a block hides each person's posts |
+| `moderation.spec.ts` | A reported post is removed by a moderator; a block hides each person's posts; three reports hide a post from everyone but its author, and the moderator suspends them |
+| `account-closing.spec.ts` | A deactivated account disappears and comes back by signing in; a deleted one is gone |
 
 Write new ones the same way: fresh users per test (`newUser`, `registerVerified`), roles and labels for locators, and wait for what the user sees.

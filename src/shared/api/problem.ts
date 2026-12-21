@@ -1,3 +1,5 @@
+import { formatDate } from "../lib/format";
+
 /** RFC 9457 Problem Details as returned by the API. */
 export type ProblemDetails = {
   type?: string;
@@ -7,12 +9,15 @@ export type ProblemDetails = {
   errors?: Record<string, string>;
   /** Stable error code (e.g. "github.not-linked") for clients that react to a specific error. */
   code?: string;
+  /** With "account.suspended": when it ends; absent when it has no end. */
+  suspendedUntil?: string;
 };
 
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string>;
   readonly code: string | undefined;
+  readonly suspendedUntil: string | undefined;
 
   constructor(problem: ProblemDetails) {
     super(problem.detail ?? problem.title ?? `Request failed with status ${problem.status}`);
@@ -20,6 +25,7 @@ export class ApiError extends Error {
     this.status = problem.status;
     this.fieldErrors = problem.errors ?? {};
     this.code = problem.code;
+    this.suspendedUntil = problem.suspendedUntil;
   }
 }
 
@@ -44,6 +50,10 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status >= 500) {
       return "O servidor não conseguiu responder. Tente novamente em instantes.";
+    }
+    if (error.code === "account.suspended") {
+      const end = error.suspendedUntil ? ` até ${formatDate(error.suspendedUntil)}` : "";
+      return `Sua conta está suspensa${end} por violar as regras da Wint.`;
     }
     return messagesByStatus[error.status] ?? error.message;
   }

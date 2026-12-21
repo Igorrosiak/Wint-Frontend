@@ -1,16 +1,16 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import type { Report } from "../../shared/api/types";
 import { formatRelative } from "../../shared/lib/format";
 import { Button } from "../../shared/ui/Button";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
-import { useSession } from "../auth";
 import { reasonLabel, useDecide, useReportQueue } from "./api";
+import { AdminArea } from "./components/AdminArea";
+import { SuspendDialog } from "./components/SuspendDialog";
 
 const targetLabels = { POST: "Post", COMMENT: "Comentário", USER: "Perfil" } as const;
 
 function ReportCard({ report }: { report: Report }) {
-  const decide = useDecide();
-  const busy = decide.isPending;
   return (
     <article aria-label={`Denúncia de ${targetLabels[report.targetType].toLowerCase()}`}
       className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
@@ -26,8 +26,22 @@ function ReportCard({ report }: { report: Report }) {
           <time dateTime={report.createdAt}>{formatRelative(report.createdAt)}</time>
         </span>
       </header>
+      {report.hidden && (
+        <p className="mt-3 text-sm font-medium text-amber-800">Oculto automaticamente até a sua decisão.</p>
+      )}
       <blockquote className="mt-3 border-l-4 border-gray-200 pl-3 whitespace-pre-line text-gray-900">{report.snapshot}</blockquote>
       {report.details && <p className="mt-2 text-sm text-gray-600">“{report.details}”</p>}
+      <Verdicts report={report} />
+    </article>
+  );
+}
+
+function Verdicts({ report }: { report: Report }) {
+  const decide = useDecide();
+  const [suspending, setSuspending] = useState(false);
+  const busy = decide.isPending;
+  return (
+    <>
       <footer className="mt-3 flex items-center gap-2 text-sm">
         <span className="text-gray-500">Denunciado por @{report.reporter?.username ?? "conta excluída"}</span>
         <Button variant="secondary" className="ml-auto" disabled={busy}
@@ -37,8 +51,12 @@ function ReportCard({ report }: { report: Report }) {
             Remover {targetLabels[report.targetType].toLowerCase()}
           </Button>
         )}
+        {report.targetOwner && <Button variant="danger" disabled={busy} onClick={() => setSuspending(true)}>Suspender conta</Button>}
       </footer>
-    </article>
+      {suspending && report.targetOwner && (
+        <SuspendDialog report={report} username={report.targetOwner.username} onClose={() => setSuspending(false)} />
+      )}
+    </>
   );
 }
 
@@ -61,15 +79,11 @@ function Queue() {
   );
 }
 
-/** The moderators' queue. The API enforces the role; the page only avoids a pointless 403. */
+/** The moderators' queue. */
 export function AdminReportsPage() {
-  const session = useSession();
-  const isAdmin = session.status === "authenticated" && session.user.role === "ADMIN";
   return (
-    <main className="mx-auto w-[94%] max-w-3xl py-8">
-      <h1 className="text-2xl font-bold">Moderação</h1>
-      <p className="mt-1 mb-6 text-gray-600">Denúncias abertas, das mais recentes. Uma decisão vale para todas as denúncias do mesmo item.</p>
-      {isAdmin ? <Queue /> : <p role="alert" className="text-red-600">Esta área é só para moderadores.</p>}
-    </main>
+    <AdminArea intro="Denúncias abertas, das mais recentes. Uma decisão vale para todas as denúncias do mesmo item.">
+      <Queue />
+    </AdminArea>
   );
 }

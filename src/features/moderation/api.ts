@@ -1,7 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
 import { errorMessage, unwrap } from "../../shared/api/problem";
-import type { CursorPage, Report, ReportReason, ReportVerdict, UserSummary } from "../../shared/api/types";
+import type {
+  CursorPage, Report, ReportDecision, ReportReason, ReportVerdict, SuspendedAccount, UserSummary,
+} from "../../shared/api/types";
 import { toastStore } from "../../shared/ui/toast";
 
 const PAGE_SIZE = 20;
@@ -10,6 +12,7 @@ export const moderationKeys = {
   blocked: ["moderation", "blocked"] as const,
   status: (userId: string) => ["moderation", "blocked", userId] as const,
   queue: ["moderation", "queue"] as const,
+  suspended: ["moderation", "suspended"] as const,
 };
 
 /** What can be reported, and where its report goes. */
@@ -98,15 +101,47 @@ export function useReportQueue() {
   });
 }
 
+const verdictDone: Record<ReportVerdict, string> = {
+  DISMISS: "Denúncia arquivada",
+  REMOVE: "Conteúdo removido",
+  SUSPEND: "Conta suspensa",
+};
+
 /** One verdict resolves every open report about the same item, so the whole queue is reloaded. */
 export function useDecide() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, verdict }: { id: string; verdict: ReportVerdict }) =>
-      unwrap(await api.PUT("/api/v1/admin/reports/{id}", { params: { path: { id } }, body: { verdict } })),
+    mutationFn: async ({ id, verdict, suspensionDays = null }: { id: string } & Pick<ReportDecision, "verdict"> & Partial<ReportDecision>) =>
+      unwrap(await api.PUT("/api/v1/admin/reports/{id}", { params: { path: { id } }, body: { verdict, suspensionDays } })),
     onSuccess: (_, { verdict }) => {
-      toastStore.success(verdict === "REMOVE" ? "Conteúdo removido" : "Denúncia arquivada");
+      toastStore.success(verdictDone[verdict]);
       void client.invalidateQueries({ queryKey: moderationKeys.queue });
+      if (verdict === "SUSPEND") void client.invalidateQueries({ queryKey: moderationKeys.suspended });
+    },
+    onError: (error) => toastStore.error(errorMessage(error)),
+  });
+}
+
+export function useSuspendedAccounts() {
+  return useInfiniteQuery({
+    queryKey: moderationKeys.suspended,
+    queryFn: async ({ pageParam }): Promise<CursorPage<SuspendedAccount>> => {
+      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      return unwrap(await api.GET("/api/v1/admin/suspensions", { params: { query } }));
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+export function useReinstate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) =>
+      unwrap(await api.DELETE("/api/v1/admin/suspensions/{userId}", { params: { path: { userId } } })),
+    onSuccess: () => {
+      toastStore.success("Conta reativada");
+      void client.invalidateQueries({ queryKey: moderationKeys.suspended });
     },
     onError: (error) => toastStore.error(errorMessage(error)),
   });

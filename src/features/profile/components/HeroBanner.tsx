@@ -32,7 +32,7 @@ export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
           <p className="mt-4 text-lg whitespace-pre-line">{profile.presentation ?? "Seja bem-vindo(a) ao meu perfil da Wint!"}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-4 md:justify-start">
             {isOwner && <Button variant="secondary" onClick={dialog.show}>Editar perfil</Button>}
-            {isOwner && <Link to="/settings/blocked" className="text-sm text-gray-500 hover:underline">Pessoas bloqueadas</Link>}
+            {isOwner && <Link to="/settings/account" className="text-sm text-gray-500 hover:underline">Configurações da conta</Link>}
             {!isOwner && signedIn && (
               <>
                 <FollowButton userId={profile.id} name={profile.name} />

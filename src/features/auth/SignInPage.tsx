@@ -11,7 +11,7 @@ import { signInSchema, type SignInValues } from "./schemas";
 
 export function SignInPage() {
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from;
+  const { from, notice } = (useLocation().state as { from?: string; notice?: string } | null) ?? {};
   const [formError, setFormError] = useState<string>();
   const { register, handleSubmit, setError, formState } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
@@ -30,6 +30,7 @@ export function SignInPage() {
   return (
     <AuthLayout title="Bem-vindo(a)!" subtitle="Insira suas credenciais para conectar-se.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        {notice && <p role="status" className="rounded-lg bg-white/10 p-3">{notice}</p>}
         <TextField tone="dark" label="Email" type="email" autoComplete="email"
           error={formState.errors.email?.message} {...register("email")} />
         <TextField tone="dark" label="Senha" type="password" autoComplete="current-password"
