@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ada, tokenFor } from "../../test/fixtures";
 import { API, problem, server } from "../../test/server";
 import { sessionStore } from "./session";
@@ -43,11 +43,25 @@ describe("sessionStore.refresh", () => {
     expect(sessionStore.getAccessToken()).toBeNull();
   });
 
-  it("signs out on network failure", async () => {
-    server.use(http.post(`${API}/auth/refresh`, () => HttpResponse.error()));
+  it.each([
+    ["the connection fails", () => HttpResponse.error()],
+    ["the API is restarting", () => problem(503, "Unavailable")],
+  ])("stays signed in when %s", async (_, answer) => {
+    sessionStore.signIn(tokenFor(ada));
+    server.use(http.post(`${API}/auth/refresh`, answer));
 
     await expect(sessionStore.refresh()).resolves.toBe(false);
-    expect(sessionStore.getSnapshot().status).toBe("anonymous");
+    expect(sessionStore.getSnapshot()).toEqual({ status: "authenticated", user: ada });
+  });
+
+  it("asks one browser tab at a time", async () => {
+    const request = vi.fn((_name: string, task: () => Promise<unknown>) => task());
+    vi.stubGlobal("navigator", { locks: { request } });
+    server.use(http.post(`${API}/auth/refresh`, () => HttpResponse.json(tokenFor(ada))));
+
+    await expect(sessionStore.refresh()).resolves.toBe(true);
+    expect(request).toHaveBeenCalledWith("wint:session-refresh", expect.any(Function));
+    vi.unstubAllGlobals();
   });
 
   it("only updates the user of an authenticated session", () => {

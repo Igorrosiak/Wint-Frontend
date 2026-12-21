@@ -1,6 +1,6 @@
 import { api } from "../../shared/api/client";
 import { csrfHeaders } from "../../shared/api/csrf";
-import { unwrap } from "../../shared/api/problem";
+import { ApiError, unwrap } from "../../shared/api/problem";
 import { sessionStore } from "../../shared/api/session";
 import type { LoginInput, RegisterInput, TokenResponse } from "../../shared/api/types";
 
@@ -38,7 +38,12 @@ export async function resendVerification(): Promise<void> {
   unwrap(await api.POST("/api/v1/users/me/email-verification"));
 }
 
+/**
+ * Throws, still signed in, when the API could not end the session: the cookie would bring it back
+ * on the next visit. A refusal (4xx) means the cookie is no longer worth anything.
+ */
 export async function logout(): Promise<void> {
-  await api.POST("/api/v1/auth/logout", { headers: csrfHeaders() });
+  const { response } = await api.POST("/api/v1/auth/logout", { headers: csrfHeaders() });
+  if (response.status >= 500) throw new ApiError({ status: response.status });
   sessionStore.signOut();
 }
