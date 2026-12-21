@@ -8,5 +8,6 @@
 | [End-to-end tests](e2e.md) | Playwright journeys against the whole system |
 | [Modernization log](modernization-log.md) | Every legacy issue found in the 2026 review and how it was resolved |
 | [Decision records](adr/) | Why the main choices were made |
+| [CLAUDE.md](../CLAUDE.md) and [skills](../.claude/skills/) | Instructions for AI coding agents: conventions and step-by-step workflows |
 
 The API lives in a separate repository: [Wint-API](https://github.com/Igorrosiak/Wint-API).
