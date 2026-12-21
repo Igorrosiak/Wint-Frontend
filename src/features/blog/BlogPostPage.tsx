@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 import { formatDate } from "../../shared/lib/format";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Button } from "../../shared/ui/Button";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useBlogPost } from "./api";
@@ -8,6 +9,7 @@ export function BlogPostPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { data: post, isPending, error } = useBlogPost(id);
+  usePageTitle(post?.title);
 
   return (
     <main className="mx-auto w-[90%] max-w-3xl py-10">

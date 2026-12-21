@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { useSession } from "../auth";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Avatar } from "../../shared/ui/Avatar";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useConversationWith, usePerson, useStartConversation } from "./api";
@@ -27,14 +28,14 @@ export function NewConversationPage() {
 }
 
 function Layout({ open, children }: { open: boolean; children: (me: string) => ReactNode }) {
+  usePageTitle("Mensagens");
   const session = useSession();
-  if (session.status === "anonymous") return <Navigate to="/login" replace />;
   if (session.status !== "authenticated") return null;
   const me = session.user.id;
   return (
     <main className="mx-auto w-[94%] max-w-5xl py-6">
       <h1 className="mb-4 text-2xl font-bold">Mensagens</h1>
-      <div className="grid h-[70vh] overflow-hidden rounded-xl border border-gray-100 bg-white md:grid-cols-[20rem_1fr]">
+      <div className="grid h-[70vh] grid-cols-1 overflow-hidden rounded-xl border border-gray-100 bg-white md:grid-cols-[20rem_1fr]">
         <div className={`min-h-0 border-gray-100 md:border-r ${open ? "hidden md:block" : ""}`}><ConversationList me={me} /></div>
         <div className={`min-h-0 flex-col ${open ? "flex" : "hidden md:flex"}`}>{children(me)}</div>
       </div>

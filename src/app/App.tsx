@@ -1,16 +1,12 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { RouterProvider } from "react-router";
 import { SessionGate } from "../features/auth";
-import { ApiError } from "../shared/api/problem";
+import { createQueryClient } from "./queryClient";
 import { createAppRouter } from "./router";
 
-/** Client errors (4xx) are final; only network and server errors are retried. */
-const retry = (failureCount: number, error: unknown) =>
-  !(error instanceof ApiError && error.status < 500) && failureCount < 2;
-
 export function App() {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry, staleTime: 30_000 } } }));
+  const [queryClient] = useState(createQueryClient);
   const [router] = useState(createAppRouter);
 
   return (

@@ -1,12 +1,16 @@
 import { Link } from "react-router";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Avatar } from "../../shared/ui/Avatar";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useBlockedUsers } from "./api";
 import { BlockButton } from "./components/BlockButton";
+import { itemsOf } from "../../shared/api/paging";
+import { LoadMoreButton } from "../../shared/ui/LoadMoreButton";
 
 export function BlockedUsersPage() {
+  usePageTitle("Pessoas bloqueadas");
   const blocked = useBlockedUsers();
-  const users = blocked.data?.pages.flatMap((page) => page.items) ?? [];
+  const users = itemsOf(blocked.data);
 
   return (
     <main className="mx-auto w-[94%] max-w-2xl py-8">
@@ -25,11 +29,7 @@ export function BlockedUsersPage() {
           </li>
         ))}
       </ul>
-      {blocked.hasNextPage && (
-        <button type="button" onClick={() => void blocked.fetchNextPage()} className="mt-4 text-brand-700 hover:underline">
-          Carregar mais
-        </button>
-      )}
+      <LoadMoreButton query={blocked} />
     </main>
   );
 }

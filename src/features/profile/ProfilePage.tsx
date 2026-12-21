@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useParams } from "react-router";
 import { ApiError } from "../../shared/api/problem";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useSession } from "../auth";
 import { BlockedNotice } from "../moderation";
@@ -27,6 +28,7 @@ export function ProfilePage() {
   const { username = "" } = useParams();
   const session = useSession();
   const { data: profile, isPending, error } = useProfile(username);
+  usePageTitle(profile && `${profile.name} (@${profile.username})`);
   useScrollToHash(profile !== undefined);
 
   if (error instanceof ApiError && error.status === 404) {

@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
 import { useSession } from "../auth";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { normalizeTag } from "../../shared/lib/tokens";
 import { PostList } from "./components/PostList";
 import { TrendingTags } from "./components/TrendingTags";
@@ -8,6 +9,7 @@ import { TrendingTags } from "./components/TrendingTags";
 export function HashtagPage() {
   const session = useSession();
   const tag = normalizeTag(useParams().tag ?? "");
+  usePageTitle(`#${tag}`);
   const viewerId = session.status === "authenticated" ? session.user.id : null;
 
   return (

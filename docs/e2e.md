@@ -8,7 +8,7 @@ npm run e2e        # runs the journeys in e2e/*.spec.ts
 npm run e2e:down   # stops everything and drops the data
 ```
 
-- App: http://localhost:18080 · emails: http://localhost:18025. The development stack (5173, 8080, 8025) is untouched.
+- App: http://localhost:18080 · emails: http://localhost:18025. The development stack (5173, 8080, 8025) is untouched. If a port is taken, set `WINT_E2E_PORT` and `WINT_E2E_MAIL_PORT` for all three commands.
 - The API is built from `../Wint-API`; point `WINT_API_DIR` elsewhere to test another checkout.
 - After `npm run e2e`, `npx playwright show-report` opens the report; failed tests keep a trace (`npx playwright show-trace <file>`), a video and screenshots.
 - `npx playwright test --ui` runs them interactively.

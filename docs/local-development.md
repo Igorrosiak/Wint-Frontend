@@ -23,6 +23,10 @@ Tests render the real route table and mock the network with MSW (`src/test/serve
 
 End-to-end tests run a real browser against the whole system: see [e2e](e2e.md).
 
+## The whole system, without the toolchain
+
+`docker compose -f compose.demo.yaml up --build --wait` runs the app, the API and demo data at http://localhost:8088, with the API built from GitHub. To use a local checkout: `WINT_API_CONTEXT=../Wint-API`. If a port is taken, set `WINT_DEMO_PORT` or `WINT_DEMO_MAIL_PORT`.
+
 ## Updating the API client
 
 After the API changes its contract:

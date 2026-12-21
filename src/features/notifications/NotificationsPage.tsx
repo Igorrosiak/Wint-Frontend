@@ -1,18 +1,22 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import type { Notification } from "../../shared/api/types";
-import { formatRelative } from "../../shared/lib/format";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { useInfiniteScroll } from "../../shared/lib/useInfiniteScroll";
 import { Avatar } from "../../shared/ui/Avatar";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useInbox, useMarkAllRead, useUnreadCount } from "./api";
 import { describe } from "./describe";
+import { itemsOf } from "../../shared/api/paging";
+import { RelativeTime } from "../../shared/ui/RelativeTime";
+import { LoadMoreButton } from "../../shared/ui/LoadMoreButton";
 
 export function NotificationsPage() {
+  usePageTitle("Notificações");
   const inbox = useInbox();
   const unread = useUnreadCount(true).data ?? 0;
   const markAllRead = useMarkAllRead();
-  const items = inbox.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = itemsOf(inbox.data);
   const sentinel = useInfiniteScroll({
     hasMore: inbox.hasNextPage, loading: inbox.isFetchingNextPage, onLoadMore: () => void inbox.fetchNextPage(),
   });
@@ -32,12 +36,7 @@ export function NotificationsPage() {
         {items.map((notification) => <NotificationItem key={notification.id} notification={notification} />)}
       </ul>
       <div ref={sentinel} />
-      {inbox.hasNextPage && (
-        <button type="button" onClick={() => void inbox.fetchNextPage()}
-          className="mx-auto mt-4 block rounded-full px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
-          {inbox.isFetchingNextPage ? "Carregando..." : "Carregar mais"}
-        </button>
-      )}
+      <LoadMoreButton query={inbox} />
     </main>
   );
 }
@@ -54,7 +53,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
             {!notification.read && <span className="sr-only"> (nova)</span>}
           </p>
           {notification.excerpt && <p className="truncate text-sm text-gray-500">“{notification.excerpt}”</p>}
-          <time dateTime={notification.createdAt} className="text-xs text-gray-400">{formatRelative(notification.createdAt)}</time>
+          <RelativeTime value={notification.createdAt} className="text-xs text-gray-500" />
         </div>
         {!notification.read && <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-brand-700" />}
       </Link>

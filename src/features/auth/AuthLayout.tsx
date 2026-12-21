@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
-import wintLogo from "../../assets/wintLogo.png";
+import { usePageTitle } from "../../shared/lib/pageTitle";
+import wintLogo from "../../assets/wint-logo.webp";
 
 type AuthLayoutProps = { title: string; subtitle: string; children?: ReactNode };
 
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
+  usePageTitle(title);
   return (
     <main className="flex min-h-screen flex-col-reverse items-center justify-center gap-8 bg-ink-900 px-6 py-10 text-white lg:flex-row lg:justify-around">
       <div className="w-full max-w-md">

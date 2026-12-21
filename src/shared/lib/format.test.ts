@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDate, formatPeriod, formatRelative, toList } from "./format";
+import { formatCount, formatDate, formatPeriod, formatRelative, toLines, toList } from "./format";
 import { linkify } from "./linkify";
 
 describe("format", () => {
@@ -14,6 +14,10 @@ describe("format", () => {
 
   it("splits text into trimmed list items", () => {
     expect(toList("Java, Spring\n React ,, ")).toEqual(["Java", "Spring", "React"]);
+  });
+
+  it("keeps commas inside items that take one line each", () => {
+    expect(toLines("Built APIs, queues and jobs\n\n Led the team ")).toEqual(["Built APIs, queues and jobs", "Led the team"]);
   });
 });
 

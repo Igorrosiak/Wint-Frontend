@@ -5,6 +5,8 @@ import { StatusMessage } from "../../../shared/ui/StatusMessage";
 import { usePosts } from "../api";
 import type { FeedScope } from "../cache";
 import { PostCard } from "./PostCard";
+import { itemsOf } from "../../../shared/api/paging";
+import { LoadMoreButton } from "../../../shared/ui/LoadMoreButton";
 
 type PostListProps = { scope: FeedScope; viewerId: string | null; label: string; empty: ReactNode };
 
@@ -14,7 +16,7 @@ type PostListProps = { scope: FeedScope; viewerId: string | null; label: string;
  */
 export function PostList({ scope, viewerId, label, empty }: PostListProps) {
   const posts = usePosts(scope);
-  const items = posts.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = itemsOf(posts.data);
   const sentinel = useInfiniteScroll({
     hasMore: posts.hasNextPage,
     loading: posts.isFetchingNextPage,
@@ -35,13 +37,8 @@ export function PostList({ scope, viewerId, label, empty }: PostListProps) {
       {items.map((post) => <PostCard key={post.id} post={post} viewerId={viewerId} />)}
       <div ref={sentinel} />
       {posts.isFetchingNextPage && <PostSkeleton />}
-      {posts.hasNextPage && !posts.isFetchingNextPage && (
-        <button type="button" onClick={() => void posts.fetchNextPage()}
-          className="mx-auto rounded-full px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
-          Carregar mais
-        </button>
-      )}
-      {!posts.hasNextPage && <p className="py-4 text-center text-sm text-gray-400">Você chegou ao fim.</p>}
+      <LoadMoreButton query={posts} />
+      {!posts.hasNextPage && <p className="py-4 text-center text-sm text-gray-500">Você chegou ao fim.</p>}
     </section>
   );
 }

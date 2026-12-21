@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
+import { usePageTitle } from "../../../shared/lib/pageTitle";
 import { useSession } from "../../auth";
 
 const tabs = [["/admin/reports", "Denúncias"], ["/admin/suspensions", "Contas suspensas"]] as const;
 
 /** Frame of the moderators' pages. The API enforces the role; this only avoids a pointless 403. */
 export function AdminArea({ intro, children }: { intro: string; children: ReactNode }) {
+  usePageTitle("Moderação");
   const session = useSession();
   const isAdmin = session.status === "authenticated" && session.user.role === "ADMIN";
   return (

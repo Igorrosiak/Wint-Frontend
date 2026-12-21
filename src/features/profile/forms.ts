@@ -1,9 +1,11 @@
-import { z } from "zod";
-import { toList } from "../../shared/lib/format";
+import { z } from "../../shared/lib/zod";
+import { toLines, toList } from "../../shared/lib/format";
 import type { FieldConfig } from "./components/ResourceFormDialog";
 
 const required = (label: string, max: number) => z.string().trim().min(1, `Informe ${label}`).max(max);
-const optionalUrl = z.union([z.literal(""), z.url("Informe uma URL válida")]).transform((v) => v || undefined);
+/** Images load over https only (the page's content security policy), and the API refuses the rest. */
+const imageUrl = z.url({ protocol: /^https$/, error: "Informe uma URL que comece com https://" });
+const optionalImage = z.union([z.literal(""), imageUrl]).transform((v) => v || undefined);
 
 export const skillForm = {
   fields: [
@@ -20,7 +22,7 @@ export const portfolioForm = {
     { name: "tag", label: "Categoria" },
     { name: "image", label: "Imagem", type: "url" },
   ] satisfies FieldConfig[],
-  schema: z.object({ name: required("o nome", 80), tag: required("a categoria", 80), image: z.url("Informe uma URL válida") }),
+  schema: z.object({ name: required("o nome", 80), tag: required("a categoria", 80), image: imageUrl }),
 };
 
 export const workForm = {
@@ -39,7 +41,7 @@ export const workForm = {
       startDate: z.iso.date("Informe a data de início"),
       endDate: z.union([z.literal(""), z.iso.date()]).transform((v) => v || undefined),
       tags: z.string().transform(toList),
-      occupations: z.string().transform(toList),
+      occupations: z.string().transform(toLines),
     })
     .refine((w) => !w.endDate || w.endDate >= w.startDate, { path: ["endDate"], message: "O fim deve ser após o início" }),
 };
@@ -55,7 +57,7 @@ export const blogForm = {
     title: required("o título", 160),
     description: required("o resumo", 500),
     content: required("o conteúdo", 100_000),
-    image: optionalUrl,
+    image: optionalImage,
   }),
 };
 

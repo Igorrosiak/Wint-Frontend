@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { messageSocket, useSocketEvent } from "../../../shared/api/socket";
 import type { Conversation, Message } from "../../../shared/api/types";
-import { formatRelative } from "../../../shared/lib/format";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
 import { useConversation, useHistory, useMarkRead, useSendMessage } from "../api";
 import { Composer } from "./Composer";
+import { itemsOf } from "../../../shared/api/paging";
+import { RelativeTime } from "../../../shared/ui/RelativeTime";
 
 const TYPING_SHOWN_MS = 4_000;
 
@@ -18,7 +19,7 @@ export function Thread({ conversationId, me }: { conversationId: string; me: str
   const history = useHistory(conversationId);
   const send = useSendMessage(conversationId);
   const typing = useTyping(conversationId);
-  const messages = (history.data?.pages.flatMap((page) => page.items) ?? []).toReversed();
+  const messages = itemsOf(history.data).toReversed();
   useReadLatest(conversationId, me, messages.at(-1));
   const bottom = useRef<HTMLDivElement>(null);
   const latestId = messages.at(-1)?.id;
@@ -52,7 +53,7 @@ export function Thread({ conversationId, me }: { conversationId: string; me: str
         <ol className="flex flex-col gap-2" aria-label="Mensagens">
           {messages.map((message) => <Bubble key={message.id} message={message} mine={message.senderId === me} />)}
         </ol>
-        {seen && <p className="mt-1 text-right text-xs text-gray-400">Visto</p>}
+        {seen && <p className="mt-1 text-right text-xs text-gray-500">Visto</p>}
         {typing && <p className="mt-2 text-sm text-gray-500 italic" aria-live="polite">{other.name} está digitando...</p>}
         <div ref={bottom} />
       </div>
@@ -67,9 +68,7 @@ function Bubble({ message, mine }: { message: Message; mine: boolean }) {
     <li className={`flex ${mine ? "justify-end" : "justify-start"}`}>
       <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-brand-700 text-white" : "bg-gray-100 text-gray-900"}`}>
         <p className="break-words whitespace-pre-line">{message.body}</p>
-        <time dateTime={message.createdAt} className={`block text-right text-xs ${mine ? "text-brand-100" : "text-gray-400"}`}>
-          {formatRelative(message.createdAt)}
-        </time>
+        <RelativeTime value={message.createdAt} className={`block text-right text-xs ${mine ? "text-brand-100" : "text-gray-500"}`} />
       </div>
     </li>
   );

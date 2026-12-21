@@ -61,7 +61,7 @@ export function ResourceFormDialog<T extends FieldValues>(props: ResourceFormDia
             {...register(field.name)}
           />
         ))}
-        {formError && <p role="alert" className="text-red-500">{formError}</p>}
+        {formError && <p role="alert" className="text-red-600">{formError}</p>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={close}>Cancelar</Button>
           <Button type="submit" loading={formState.isSubmitting}>Salvar</Button>

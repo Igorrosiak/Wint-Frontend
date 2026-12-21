@@ -15,7 +15,7 @@ export function Section({ id, eyebrow, title, action, tinted = false, children }
       <div className="mx-auto w-[90%] max-w-6xl">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="tracking-[0.4em] text-gray-400 uppercase">— {eyebrow}</p>
+            <p className="tracking-[0.4em] text-gray-500 uppercase">— {eyebrow}</p>
             <h2 id={`${id}-title`} className="mt-3 text-4xl font-bold md:text-5xl">
               {title}
             </h2>

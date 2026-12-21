@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
-import { ApiError, unwrap } from "../../shared/api/problem";
+import { ApiError, errorMessage, unwrap } from "../../shared/api/problem";
 import { sessionStore } from "../../shared/api/session";
+import { toastStore } from "../../shared/ui/toast";
 import type {
   BlogInput, BlogSummary, PortfolioItem, PortfolioItemInput, ProfileInput, Recommendation,
   RecommendationInput, Skill, SkillInput, UserAccount, UserProfile, Work, WorkInput,
@@ -62,18 +63,20 @@ function sectionHooks<T, Input>(section: string, ops: {
   const useList = (userId: string) =>
     useQuery({ queryKey: profileKeys.section(userId, section), queryFn: () => ops.list(userId) });
 
-  const useWrite = <V>(userId: string, write: (value: V) => Promise<unknown>) => {
+  const useWrite = <V>(userId: string, write: (value: V) => Promise<unknown>, onError?: (error: Error) => void) => {
     const queryClient = useQueryClient();
     return useMutation({
       mutationFn: write,
+      onError,
       onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.section(userId, section) }),
     });
   };
 
   return {
     useList,
+    /** Errors are shown by the form that creates the item. */
     useCreate: (userId: string) => useWrite<Input>(userId, ops.create),
-    useRemove: (userId: string) => useWrite<string>(userId, ops.remove),
+    useRemove: (userId: string) => useWrite<string>(userId, ops.remove, (error) => toastStore.error(errorMessage(error))),
   };
 }
 

@@ -1,0 +1,73 @@
+# The whole of Wint with demo data. Needs only Docker:
+#
+#   docker compose -f compose.demo.yaml up --build --wait
+#
+# App: http://localhost:8088 (demo@wint.dev / wint-demo-2026) · emails it sends: http://localhost:8026
+# Stop it and drop its data: docker compose -f compose.demo.yaml down -v
+#
+# The API is built from GitHub; set WINT_API_CONTEXT=../Wint-API to use a local checkout.
+# The secrets here are for this demo, on this machine. Never deploy this file.
+name: wint-demo
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wint
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: demo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wint"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  media:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: wint-media
+
+  mail:
+    image: axllent/mailpit:v1.29
+    ports:
+      - "127.0.0.1:${WINT_DEMO_MAIL_PORT:-8026}:8025"
+
+  api:
+    build: ${WINT_API_CONTEXT:-https://github.com/Igorrosiak/Wint-API.git}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/wint
+      DB_USER: postgres
+      DB_PASSWORD: demo
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
+      JWT_SECRET: demo-secret-with-at-least-thirty-two-characters
+      COOKIE_SECURE: "false"
+      APP_URL: http://localhost:${WINT_DEMO_PORT:-8088}
+      # The message socket accepts only the app's origin.
+      CORS_ALLOWED_ORIGINS: http://localhost:${WINT_DEMO_PORT:-8088}
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      STORAGE_ENDPOINT: http://media:9090
+      STORAGE_ACCESS_KEY: demo
+      STORAGE_SECRET_KEY: demo
+      STORAGE_PATH_STYLE: "true"
+    healthcheck:
+      # The runtime image has no curl; bash speaks enough HTTP for this.
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  web:
+    build: .
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WINT_DEMO_PORT:-8088}:80"

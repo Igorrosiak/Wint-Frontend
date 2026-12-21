@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../shared/lib/zod";
 
 export const signInSchema = z.object({
   email: z.email("Informe um email válido"),

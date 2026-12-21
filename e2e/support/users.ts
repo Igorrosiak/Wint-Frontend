@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { latestEmail, linkIn } from "./mailbox";
+import { BASE_URL } from "./stack";
 
 export const PASSWORD = "senha-e2e-123";
 
@@ -37,8 +38,6 @@ export function makeModerator(user: User): void {
   execFileSync("docker", ["compose", "-f", compose, "exec", "-T", "postgres", "psql", "-U", "postgres", "-d", "wint",
     "-c", `update users set role = 'ADMIN' where username = '${user.username}'`]);
 }
-
-const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:18080";
 
 /** A separate browser session for a second person in the same test. */
 export async function openAs(browser: Browser, user: User): Promise<Page> {

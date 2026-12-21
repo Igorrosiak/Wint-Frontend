@@ -39,6 +39,8 @@ function scheduleReconnect(refreshFirst: boolean) {
     if (refreshFirst) {
       void sessionStore.refresh().then((ok) => {
         if (ok) open();
+        // Not refreshed but still signed in: the API could not answer, so keep trying.
+        else if (sessionStore.getAccessToken()) scheduleReconnect(true);
       });
     } else {
       open();

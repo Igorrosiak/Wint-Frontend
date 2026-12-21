@@ -5,6 +5,7 @@ import type {
   CursorPage, Report, ReportDecision, ReportReason, ReportVerdict, SuspendedAccount, UserSummary,
 } from "../../shared/api/types";
 import { toastStore } from "../../shared/ui/toast";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 const PAGE_SIZE = 20;
 
@@ -81,11 +82,10 @@ export function useBlockedUsers() {
   return useInfiniteQuery({
     queryKey: moderationKeys.blocked,
     queryFn: async ({ pageParam }): Promise<CursorPage<UserSummary>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/users/me/blocks", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
@@ -93,11 +93,10 @@ export function useReportQueue() {
   return useInfiniteQuery({
     queryKey: moderationKeys.queue,
     queryFn: async ({ pageParam }): Promise<CursorPage<Report>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/admin/reports", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
@@ -115,10 +114,11 @@ export function useDecide() {
       unwrap(await api.PUT("/api/v1/admin/reports/{id}", { params: { path: { id } }, body: { verdict, suspensionDays } })),
     onSuccess: (_, { verdict }) => {
       toastStore.success(verdictDone[verdict]);
-      void client.invalidateQueries({ queryKey: moderationKeys.queue });
       if (verdict === "SUSPEND") void client.invalidateQueries({ queryKey: moderationKeys.suspended });
     },
     onError: (error) => toastStore.error(errorMessage(error)),
+    // Also after a refusal: someone else may have decided it first, and it has to leave this queue.
+    onSettled: () => void client.invalidateQueries({ queryKey: moderationKeys.queue }),
   });
 }
 
@@ -126,11 +126,10 @@ export function useSuspendedAccounts() {
   return useInfiniteQuery({
     queryKey: moderationKeys.suspended,
     queryFn: async ({ pageParam }): Promise<CursorPage<SuspendedAccount>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/admin/suspensions", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 

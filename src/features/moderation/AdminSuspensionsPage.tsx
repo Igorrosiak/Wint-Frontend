@@ -5,6 +5,8 @@ import { Button } from "../../shared/ui/Button";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useReinstate, useSuspendedAccounts } from "./api";
 import { AdminArea } from "./components/AdminArea";
+import { itemsOf } from "../../shared/api/paging";
+import { LoadMoreButton } from "../../shared/ui/LoadMoreButton";
 
 export function AdminSuspensionsPage() {
   return (
@@ -16,7 +18,7 @@ export function AdminSuspensionsPage() {
 
 function SuspendedList() {
   const suspended = useSuspendedAccounts();
-  const accounts = suspended.data?.pages.flatMap((page) => page.items) ?? [];
+  const accounts = itemsOf(suspended.data);
   return (
     <>
       <StatusMessage loading={suspended.isPending} error={suspended.error}
@@ -24,11 +26,7 @@ function SuspendedList() {
       <ul className="flex flex-col gap-3">
         {accounts.map((account) => <SuspendedItem key={account.user.id} account={account} />)}
       </ul>
-      {suspended.hasNextPage && (
-        <button type="button" onClick={() => void suspended.fetchNextPage()} className="mt-4 text-brand-700 hover:underline">
-          Carregar mais
-        </button>
-      )}
+      <LoadMoreButton query={suspended} />
     </>
   );
 }

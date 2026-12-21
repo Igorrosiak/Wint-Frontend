@@ -399,8 +399,19 @@
         "tags": ["user-controller"],
         "operationId": "search",
         "parameters": [
-          { "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
-          { "name": "pageable", "in": "query", "required": true, "schema": { "$ref": "#/components/schemas/Pageable" } }
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string", "default": "" } },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 0 }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 20 }
+          }
         ],
         "responses": {
           "200": {
@@ -1313,11 +1324,11 @@
       "SocialLinksRequest": {
         "type": "object",
         "properties": {
-          "github": { "type": "string" },
-          "linkedin": { "type": "string" },
-          "instagram": { "type": "string" },
-          "facebook": { "type": "string" },
-          "twitter": { "type": "string" }
+          "github": { "type": "string", "maxLength": 255, "minLength": 0 },
+          "linkedin": { "type": "string", "maxLength": 255, "minLength": 0 },
+          "instagram": { "type": "string", "maxLength": 255, "minLength": 0 },
+          "facebook": { "type": "string", "maxLength": 255, "minLength": 0 },
+          "twitter": { "type": "string", "maxLength": 255, "minLength": 0 }
         }
       },
       "UpdateProfileRequest": {
@@ -1628,15 +1639,6 @@
         "type": "object",
         "properties": { "token": { "type": "string", "minLength": 1 } },
         "required": ["token"]
-      },
-      "Pageable": {
-        "type": "object",
-        "properties": {
-          "page": { "type": "integer", "format": "int32", "minimum": 0 },
-          "size": { "type": "integer", "format": "int32", "minimum": 1 },
-          "sort": { "type": "array", "items": { "type": "string" } }
-        },
-        "required": ["page", "size", "sort"]
       },
       "PageMetadata": {
         "type": "object",

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Report } from "../../shared/api/types";
-import { formatRelative } from "../../shared/lib/format";
 import { Button } from "../../shared/ui/Button";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { reasonLabel, useDecide, useReportQueue } from "./api";
 import { AdminArea } from "./components/AdminArea";
 import { SuspendDialog } from "./components/SuspendDialog";
+import { itemsOf } from "../../shared/api/paging";
+import { RelativeTime } from "../../shared/ui/RelativeTime";
+import { LoadMoreButton } from "../../shared/ui/LoadMoreButton";
 
 const targetLabels = { POST: "Post", COMMENT: "Comentário", USER: "Perfil" } as const;
 
@@ -23,7 +25,7 @@ function ReportCard({ report }: { report: Report }) {
         )}
         <span className="ml-auto">
           {report.openReportsOnTarget > 1 ? `${report.openReportsOnTarget} denúncias · ` : ""}
-          <time dateTime={report.createdAt}>{formatRelative(report.createdAt)}</time>
+          <RelativeTime value={report.createdAt} />
         </span>
       </header>
       {report.hidden && (
@@ -42,9 +44,9 @@ function Verdicts({ report }: { report: Report }) {
   const busy = decide.isPending;
   return (
     <>
-      <footer className="mt-3 flex items-center gap-2 text-sm">
-        <span className="text-gray-500">Denunciado por @{report.reporter?.username ?? "conta excluída"}</span>
-        <Button variant="secondary" className="ml-auto" disabled={busy}
+      <footer className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span className="mr-auto text-gray-500 max-sm:w-full">Denunciado por @{report.reporter?.username ?? "conta excluída"}</span>
+        <Button variant="secondary" disabled={busy}
           onClick={() => decide.mutate({ id: report.id, verdict: "DISMISS" })}>Manter</Button>
         {report.targetType !== "USER" && (
           <Button variant="danger" disabled={busy} onClick={() => decide.mutate({ id: report.id, verdict: "REMOVE" })}>
@@ -62,7 +64,7 @@ function Verdicts({ report }: { report: Report }) {
 
 function Queue() {
   const queue = useReportQueue();
-  const reports = queue.data?.pages.flatMap((page) => page.items) ?? [];
+  const reports = itemsOf(queue.data);
   return (
     <>
       <StatusMessage loading={queue.isPending} error={queue.error}
@@ -70,11 +72,7 @@ function Queue() {
       <div className="flex flex-col gap-4">
         {reports.map((report) => <ReportCard key={report.id} report={report} />)}
       </div>
-      {queue.hasNextPage && (
-        <button type="button" onClick={() => void queue.fetchNextPage()} className="mt-4 text-brand-700 hover:underline">
-          Carregar mais
-        </button>
-      )}
+      <LoadMoreButton query={queue} />
     </>
   );
 }

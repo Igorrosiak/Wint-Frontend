@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../../shared/api/problem";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { PostSkeleton } from "../../shared/ui/Skeleton";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useSession } from "../auth";
@@ -12,6 +13,7 @@ export function PostPage() {
   const session = useSession();
   const navigate = useNavigate();
   const post = usePost(id);
+  usePageTitle(post.data && `Post de ${post.data.author.name}`);
 
   return (
     <main className="mx-auto w-[94%] max-w-2xl py-6">
