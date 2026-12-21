@@ -1,4 +1,5 @@
-const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:18080";
+import { BASE_URL } from "./stack";
+
 const DEADLINE_MS = 120_000;
 
 /** The API takes a while to migrate and start: wait until the web app can reach it. */
