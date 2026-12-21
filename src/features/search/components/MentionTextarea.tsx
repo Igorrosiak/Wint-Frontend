@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from "react";
+import { flushSync } from "react-dom";
 import type { UserSummary } from "../../../shared/api/types";
 import { useDebouncedValue } from "../../../shared/lib/useDebouncedValue";
 import { Avatar } from "../../../shared/ui/Avatar";
@@ -29,9 +30,13 @@ export function MentionTextarea({ value, onValueChange, onKeyDown, ...props }: M
   const pick = (person: Pick<UserSummary, "username">) => {
     if (!mention) return;
     const completed = completeMention(value, caret, mention, person.username);
-    onValueChange(completed.text);
-    setCaret(completed.caret);
-    requestAnimationFrame(() => ref.current?.setSelectionRange(completed.caret, completed.caret));
+    // Render now, so the caret moves before the next key. Moved in a later frame, it would jump
+    // back over whatever was typed in between.
+    flushSync(() => {
+      onValueChange(completed.text);
+      setCaret(completed.caret);
+    });
+    ref.current?.setSelectionRange(completed.caret, completed.caret);
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (open && handleListKey(event.key, people.length, setActive, setDismissed)) {
