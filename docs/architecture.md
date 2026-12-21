@@ -11,12 +11,13 @@ src/
 │   ├── auth/            sign in/up pages, session gate, logout
 │   ├── feed/            feed and post pages, composer, post cards, comments, likes
 │   ├── network/         follow button, follower lists, "who to follow"
+│   ├── messages/        direct messages: inbox, conversation, header link with unread badge
 │   ├── notifications/   bell with unread badge, inbox page, live notification handling
 │   ├── search/          people search in the header
 │   ├── profile/         profile page and its sections, photo upload, forms, data hooks
 │   └── blog/            article page
 ├── shared/
-│   ├── api/             generated contract types, HTTP client, session store, errors, live events
+│   ├── api/             generated contract types, HTTP client, session store, errors, live events, message socket
 │   ├── lib/             formatting, linkify, infinite scroll, debounce, form helpers
 │   └── ui/              design-system primitives (Button, TextField, Modal, Section...)
 └── test/                MSW server, fixtures, render helper
@@ -104,3 +105,7 @@ When a profile links a GitHub account, the profile shows its most starred reposi
 ## Résumé and public link
 
 Every profile offers its résumé as a PDF, and its owner can copy a public link, `/u/{username}`. Both are served by the API (see its ADR-0014). The public link is plain HTML with Open Graph tags, because link previews run no JavaScript and would see an empty SPA shell. nginx (and Vite's proxy in development) sends `/u/` to the API, so the link stays on the app's domain. The front end only links to them.
+
+## Direct messages
+
+`/messages` lists conversations next to the open one (one at a time on small screens); "Mensagem" on a profile opens `/messages/new/{username}`, which jumps to the existing conversation when there is one. Messages are sent over REST; `shared/api/socket.ts` keeps one WebSocket per signed-in tab for what is pushed: new messages, "digitando..." and read receipts ("Visto"). The browser cannot put the token in a header and a token in the URL would reach logs, so the socket's first frame carries it. When the server closes it for an expired token (code 4401), the client refreshes the session and reconnects, with the same backoff as the live stream; on each `ready` the message cache is refetched. Typing frames go out at most once every 2 s. Vite (`ws: true`) and nginx (`location = /api/v1/ws`, upgrade headers) proxy the socket, so it stays on the app's origin, the only one the API accepts.

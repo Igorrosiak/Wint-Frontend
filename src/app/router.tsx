@@ -12,6 +12,9 @@ const HashtagPage = lazy(() => import("../features/feed/pages").then((m) => ({ d
 const PostPage = lazy(() => import("../features/feed/pages").then((m) => ({ default: m.PostPage })));
 const NotificationsPage = lazy(() =>
   import("../features/notifications/pages").then((m) => ({ default: m.NotificationsPage })));
+const MessagesPage = lazy(() => import("../features/messages/pages").then((m) => ({ default: m.MessagesPage })));
+const NewConversationPage = lazy(() =>
+  import("../features/messages/pages").then((m) => ({ default: m.NewConversationPage })));
 const AdminReportsPage = lazy(() =>
   import("../features/moderation/pages").then((m) => ({ default: m.AdminReportsPage })));
 const BlockedUsersPage = lazy(() =>
@@ -38,6 +41,9 @@ export const routes = [
       { path: "/posts/:id", element: <PostPage /> },
       { path: "/tags/:tag", element: <HashtagPage /> },
       { path: "/notifications", element: <NotificationsPage /> },
+      { path: "/messages", element: <MessagesPage /> },
+      { path: "/messages/new/:username", element: <NewConversationPage /> },
+      { path: "/messages/:conversationId", element: <MessagesPage /> },
       { path: "/settings/blocked", element: <BlockedUsersPage /> },
       { path: "/admin/reports", element: <AdminReportsPage /> },
       { path: "/profile/:username", element: <ProfilePage /> },

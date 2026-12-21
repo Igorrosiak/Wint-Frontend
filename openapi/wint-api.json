@@ -315,6 +315,20 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/api/v1/conversations/{id}/read": {
+      "put": {
+        "tags": ["conversation-controller"],
+        "operationId": "markRead",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReadReceiptRequest" } } },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
     "/api/v1/blogs/{id}": {
       "get": {
         "tags": ["blog-controller"],
@@ -592,6 +606,80 @@
         }
       }
     },
+    "/api/v1/conversations": {
+      "get": {
+        "tags": ["conversation-controller"],
+        "operationId": "inbox",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageConversationView" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["conversation-controller"],
+        "operationId": "start",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartConversationRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/MessageView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/messages": {
+      "get": {
+        "tags": ["conversation-controller"],
+        "operationId": "history",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageMessageView" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["conversation-controller"],
+        "operationId": "reply",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SendMessageRequest" } } },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/MessageView" } } }
+          }
+        }
+      }
+    },
     "/api/v1/comments/{id}/report": {
       "post": {
         "tags": ["comment-controller"],
@@ -692,6 +780,14 @@
         "responses": { "204": { "description": "No Content" } }
       }
     },
+    "/u/{username}": {
+      "get": {
+        "tags": ["public-profile-controller"],
+        "operationId": "page",
+        "parameters": [{ "name": "username", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK", "content": { "text/html": { "schema": { "type": "string" } } } } }
+      }
+    },
     "/api/v1/users/{username}": {
       "get": {
         "tags": ["user-controller"],
@@ -701,6 +797,19 @@
           "200": {
             "description": "OK",
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserProfile" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{username}/resume.pdf": {
+      "get": {
+        "tags": ["resume-controller"],
+        "operationId": "pdf",
+        "parameters": [{ "name": "username", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/pdf": { "schema": { "type": "string", "format": "byte" } } }
           }
         }
       }
@@ -939,7 +1048,7 @@
     "/api/v1/notifications": {
       "get": {
         "tags": ["notification-controller"],
-        "operationId": "inbox",
+        "operationId": "inbox_1",
         "parameters": [
           { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
           {
@@ -1032,6 +1141,48 @@
           "200": {
             "description": "OK",
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPagePostView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}": {
+      "get": {
+        "tags": ["conversation-controller"],
+        "operationId": "conversation",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/ConversationView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/with/{otherId}": {
+      "get": {
+        "tags": ["conversation-controller"],
+        "operationId": "with",
+        "parameters": [
+          { "name": "otherId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/ConversationView" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/unread-count": {
+      "get": {
+        "tags": ["conversation-controller"],
+        "operationId": "unread_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UnreadConversations" } } }
           }
         }
       }
@@ -1269,6 +1420,11 @@
         },
         "required": ["id", "image", "name", "ownerId", "tag"]
       },
+      "ReadReceiptRequest": {
+        "type": "object",
+        "properties": { "messageId": { "type": "string", "format": "uuid" } },
+        "required": ["messageId"]
+      },
       "BlogRequest": {
         "type": "object",
         "properties": {
@@ -1334,6 +1490,30 @@
           "createdAt": { "type": "string", "format": "date-time" }
         },
         "required": ["author", "content", "createdAt", "id", "postId"]
+      },
+      "StartConversationRequest": {
+        "type": "object",
+        "properties": {
+          "recipientId": { "type": "string", "format": "uuid" },
+          "body": { "type": "string", "maxLength": 2000, "minLength": 0 }
+        },
+        "required": ["body", "recipientId"]
+      },
+      "MessageView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "conversationId": { "type": "string", "format": "uuid" },
+          "senderId": { "type": "string", "format": "uuid" },
+          "body": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["body", "conversationId", "createdAt", "id", "senderId"]
+      },
+      "SendMessageRequest": {
+        "type": "object",
+        "properties": { "body": { "type": "string", "maxLength": 2000, "minLength": 0 } },
+        "required": ["body"]
       },
       "TokenResponse": {
         "type": "object",
@@ -1548,6 +1728,38 @@
           "posts": { "type": "integer", "format": "int64" }
         },
         "required": ["people", "posts", "tag"]
+      },
+      "ConversationView": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "other": { "$ref": "#/components/schemas/UserSummary" },
+          "lastMessage": { "anyOf": [{ "$ref": "#/components/schemas/MessageView" }, { "type": "null" }] },
+          "unread": { "type": "boolean" },
+          "otherLastReadMessageId": { "type": ["string", "null"], "format": "uuid" }
+        },
+        "required": ["id", "lastMessage", "other", "otherLastReadMessageId", "unread"]
+      },
+      "CursorPageConversationView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ConversationView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "CursorPageMessageView": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/MessageView" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "UnreadConversations": {
+        "type": "object",
+        "properties": { "count": { "type": "integer", "format": "int64" } },
+        "required": ["count"]
       },
       "CursorPageReportView": {
         "type": "object",

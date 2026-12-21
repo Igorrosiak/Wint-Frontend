@@ -3,6 +3,7 @@ import { Avatar } from "../../../shared/ui/Avatar";
 import { Button } from "../../../shared/ui/Button";
 import { SocialLinks } from "../../../shared/ui/SocialLinks";
 import { Link } from "react-router";
+import { MessageButton } from "../../messages";
 import { BlockButton, ReportButton } from "../../moderation";
 import { FollowButton, FollowStatsBar } from "../../network";
 import { AvatarEditor } from "./AvatarEditor";
@@ -32,7 +33,12 @@ export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-4 md:justify-start">
             {isOwner && <Button variant="secondary" onClick={dialog.show}>Editar perfil</Button>}
             {isOwner && <Link to="/settings/blocked" className="text-sm text-gray-500 hover:underline">Pessoas bloqueadas</Link>}
-            {!isOwner && signedIn && <FollowButton userId={profile.id} name={profile.name} />}
+            {!isOwner && signedIn && (
+              <>
+                <FollowButton userId={profile.id} name={profile.name} />
+                <MessageButton username={profile.username} />
+              </>
+            )}
             <SocialLinks links={profile.links} size={28} />
             <ResumeActions username={profile.username} isOwner={isOwner} />
             {!isOwner && signedIn && (

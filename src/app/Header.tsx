@@ -1,6 +1,7 @@
 import { FaHome } from "react-icons/fa";
 import { Link, NavLink, useNavigate } from "react-router";
 import { logout, useSession } from "../features/auth";
+import { MessagesLink } from "../features/messages";
 import { NotificationBell } from "../features/notifications";
 import { UserSearch } from "../features/search";
 import { Avatar } from "../shared/ui/Avatar";
@@ -32,6 +33,7 @@ export function Header() {
                 Moderação
               </NavLink>
             )}
+            <MessagesLink me={session.user.id} />
             <NotificationBell />
             <Link to={`/profile/${session.user.username}`} aria-label="Meu perfil" title="Meu perfil">
               <Avatar name={session.user.name} url={session.user.avatarUrl} size="sm" />
