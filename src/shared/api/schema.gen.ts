@@ -30,7 +30,7 @@ export interface paths {
         get: operations["me"];
         put: operations["updateProfile"];
         post?: never;
-        delete: operations["delete_1"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -110,7 +110,7 @@ export interface paths {
         get?: never;
         put: operations["update_1"];
         post?: never;
-        delete: operations["delete_2"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -126,7 +126,7 @@ export interface paths {
         get?: never;
         put: operations["edit"];
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -142,7 +142,7 @@ export interface paths {
         get: operations["get"];
         put: operations["edit_1"];
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -190,7 +190,7 @@ export interface paths {
         get?: never;
         put: operations["update_2"];
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -222,7 +222,7 @@ export interface paths {
         get: operations["get_1"];
         put: operations["edit_2"];
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -318,6 +318,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["resendVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["scheduleDeletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/deactivation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deactivate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -952,6 +984,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/suspensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suspended"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports": {
         parameters: {
             query?: never;
@@ -978,7 +1026,23 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_6"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/suspensions/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["reinstate"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1102,6 +1166,7 @@ export interface components {
             /** Format: int32 */
             commentCount: number;
             likedByMe: boolean;
+            underReview: boolean;
         };
         LikeState: {
             /** Format: uuid */
@@ -1148,7 +1213,9 @@ export interface components {
         };
         ReportDecision: {
             /** @enum {string} */
-            verdict: "DISMISS" | "REMOVE";
+            verdict: "DISMISS" | "REMOVE" | "SUSPEND";
+            /** Format: int32 */
+            suspensionDays?: number | null;
         };
         RegisterUserRequest: {
             name: string;
@@ -1164,6 +1231,13 @@ export interface components {
             reason: "SPAM" | "HARASSMENT" | "HATE" | "MISINFORMATION" | "INAPPROPRIATE" | "OTHER";
             details?: string | null;
         };
+        PasswordConfirmation: {
+            password: string;
+        };
+        ScheduledDeletion: {
+            /** Format: date-time */
+            dueAt: string;
+        };
         CommentRequest: {
             content: string;
         };
@@ -1176,6 +1250,7 @@ export interface components {
             content: string;
             /** Format: date-time */
             createdAt: string;
+            underReview: boolean;
         };
         StartConversationRequest: {
             /** Format: uuid */
@@ -1374,6 +1449,17 @@ export interface components {
             /** Format: int64 */
             count: number;
         };
+        CursorPageSuspendedAccount: {
+            items: components["schemas"]["SuspendedAccount"][];
+            nextCursor: string | null;
+        };
+        SuspendedAccount: {
+            user: components["schemas"]["UserSummary"];
+            /** Format: date-time */
+            since: string;
+            /** Format: date-time */
+            until: string | null;
+        };
         CursorPageReportView: {
             items: components["schemas"]["ReportView"][];
             nextCursor: string | null;
@@ -1395,6 +1481,7 @@ export interface components {
             createdAt: string;
             /** Format: int64 */
             openReportsOnTarget: number;
+            hidden: boolean;
         };
     };
     responses: never;
@@ -1492,24 +1579,6 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["UserAccount"];
                 };
-            };
-        };
-    };
-    delete_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -1710,7 +1779,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1756,7 +1825,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1824,7 +1893,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1932,7 +2001,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2024,7 +2093,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2222,6 +2291,52 @@ export interface operations {
         responses: {
             /** @description Accepted */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    scheduleDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordConfirmation"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ScheduledDeletion"];
+                };
+            };
+        };
+    };
+    deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordConfirmation"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3212,6 +3327,29 @@ export interface operations {
             };
         };
     };
+    suspended: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageSuspendedAccount"];
+                };
+            };
+        };
+    };
     queue: {
         parameters: {
             query?: {
@@ -3235,12 +3373,32 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reinstate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
             };
             cookie?: never;
         };

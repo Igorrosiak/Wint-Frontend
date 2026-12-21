@@ -90,7 +90,13 @@ The owner of a profile sees how complete it is and what is missing, each item li
 
 ## Moderation
 
-Signed-in users can report posts, comments and profiles (`ReportButton`, a dialog with a reason) and block people from their profile; `/settings/blocked` lists whom they blocked. A block changes almost every list (feeds, comments, suggestions, follow counts), so the app refetches everything cached afterwards instead of patching each list. Users with the `ADMIN` role see "Moderação" in the header and the queue at `/admin/reports`, where one verdict (keep or remove) resolves every report on the same item. The API enforces the role; the page only avoids a pointless request.
+Signed-in users can report posts, comments and profiles (`ReportButton`, a dialog with a reason) and block people from their profile; `/settings/blocked`, reached from the account settings, lists whom they blocked. A block changes almost every list (feeds, comments, suggestions, follow counts), so the app refetches everything cached afterwards instead of patching each list. Users with the `ADMIN` role see "Moderação" in the header and the queue at `/admin/reports`, where one verdict (keep, remove, or suspend the owner) resolves every report on the same item; `/admin/suspensions` lists the suspended accounts and lifts suspensions. The API enforces the role; the page only avoids a pointless request.
+
+Content hidden after several reports carries `underReview`, which the API sets only for its author: the card then says that nobody else can see it.
+
+## Account settings
+
+`/settings/account` lets people deactivate their account or delete it, with 14 days to change their mind (`CloseAccountDialog`). Both spell out the consequences and ask for the password; deletion also asks to acknowledge that there is no way back after that. Afterwards the app goes to the sign-in page with a notice (for a deletion, its date), then drops the session and the query cache. Someone suspended learns it, with the end date, when signing in (`account.suspended` in `errorMessage`). The rules live in the API's ADR-0016.
 
 ## Mentions and hashtags
 

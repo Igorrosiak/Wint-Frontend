@@ -14,7 +14,7 @@ const reportOf = (overrides: Partial<Report> = {}): Report => ({
   targetOwner: { id: grace.id, name: grace.name, username: grace.username, avatarUrl: null },
   snapshot: "Buy followers at a discount", reason: "SPAM", details: "Seen it twice",
   reporter: { id: ada.id, name: ada.name, username: ada.username, avatarUrl: null },
-  createdAt: "2026-12-18T10:00:00Z", openReportsOnTarget: 2, ...overrides,
+  createdAt: "2026-12-18T10:00:00Z", openReportsOnTarget: 2, hidden: false, ...overrides,
 });
 
 describe("reporting", () => {
@@ -103,7 +103,49 @@ describe("moderation queue", () => {
     await userEvent.click(within(post).getByRole("button", { name: "Remover post" }));
 
     await waitFor(() => expect(screen.queryByRole("article", { name: "Denúncia de post" })).not.toBeInTheDocument());
-    expect(verdicts).toEqual([{ id: "r1", verdict: "REMOVE" }]);
+    expect(verdicts).toEqual([{ id: "r1", verdict: "REMOVE", suspensionDays: null }]);
+  });
+
+  it("suspends the owner of hidden content for the chosen time", async () => {
+    const verdicts: unknown[] = [];
+    server.use(
+      http.get(`${API}/admin/reports`, () => HttpResponse.json(pageOf(verdicts.length ? [] : [reportOf({ hidden: true })]))),
+      http.put(`${API}/admin/reports/:id`, async ({ request }) => {
+        verdicts.push(await request.json());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderRoute("/admin/reports", moderator);
+
+    const report = await screen.findByRole("article", { name: "Denúncia de post" });
+    expect(report).toHaveTextContent("Oculto automaticamente");
+    await userEvent.click(within(report).getByRole("button", { name: "Suspender conta" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByLabelText("30 dias"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Suspender" }));
+
+    expect(await screen.findByText("Conta suspensa")).toBeInTheDocument();
+    expect(verdicts).toEqual([{ verdict: "SUSPEND", suspensionDays: 30 }]);
+    expect(await screen.findByText(/Nenhuma denúncia aberta/)).toBeInTheDocument();
+  });
+
+  it("lists suspended accounts and reinstates them", async () => {
+    let suspended = true;
+    const user = { id: grace.id, name: grace.name, username: grace.username, avatarUrl: null };
+    server.use(
+      http.get(`${API}/admin/suspensions`, () => HttpResponse.json(pageOf(
+        suspended ? [{ user, since: "2026-12-18T10:00:00Z", until: null }] : []))),
+      http.delete(`${API}/admin/suspensions/:id`, () => {
+        suspended = false;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderRoute("/admin/suspensions", moderator);
+
+    expect(await screen.findByText(/sem prazo para terminar/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reativar @grace" }));
+
+    expect(await screen.findByText("Nenhuma conta suspensa.")).toBeInTheDocument();
   });
 
   it("is closed to everyone else", async () => {

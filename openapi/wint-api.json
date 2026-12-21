@@ -59,11 +59,6 @@
             "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserAccount" } } }
           }
         }
-      },
-      "delete": {
-        "tags": ["user-controller"],
-        "operationId": "delete_1",
-        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/api/v1/users/me/password": {
@@ -179,7 +174,7 @@
       },
       "delete": {
         "tags": ["skill-controller"],
-        "operationId": "delete_2",
+        "operationId": "delete_1",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -206,7 +201,7 @@
       },
       "delete": {
         "tags": ["recommendation-controller"],
-        "operationId": "delete_3",
+        "operationId": "delete_2",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -246,7 +241,7 @@
       },
       "delete": {
         "tags": ["post-controller"],
-        "operationId": "delete_4",
+        "operationId": "delete_3",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -308,7 +303,7 @@
       },
       "delete": {
         "tags": ["curriculum-controller"],
-        "operationId": "delete_5",
+        "operationId": "delete_4",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -362,7 +357,7 @@
       },
       "delete": {
         "tags": ["blog-controller"],
-        "operationId": "delete_6",
+        "operationId": "delete_5",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -484,6 +479,33 @@
         "tags": ["account-email-controller"],
         "operationId": "resendVerification",
         "responses": { "202": { "description": "Accepted" } }
+      }
+    },
+    "/api/v1/users/me/deletion": {
+      "post": {
+        "tags": ["user-controller"],
+        "operationId": "scheduleDeletion",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PasswordConfirmation" } } },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/ScheduledDeletion" } } }
+          }
+        }
+      }
+    },
+    "/api/v1/users/me/deactivation": {
+      "post": {
+        "tags": ["user-controller"],
+        "operationId": "deactivate",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PasswordConfirmation" } } },
+          "required": true
+        },
+        "responses": { "204": { "description": "No Content" } }
       }
     },
     "/api/v1/skills": {
@@ -1187,6 +1209,27 @@
         }
       }
     },
+    "/api/v1/admin/suspensions": {
+      "get": {
+        "tags": ["suspension-controller"],
+        "operationId": "suspended",
+        "parameters": [
+          { "name": "cursor", "in": "query", "required": false, "schema": { "type": ["string", "null"] } },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": ["integer", "null"], "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/CursorPageSuspendedAccount" } } }
+          }
+        }
+      }
+    },
     "/api/v1/admin/reports": {
       "get": {
         "tags": ["report-controller"],
@@ -1211,9 +1254,19 @@
     "/api/v1/comments/{id}": {
       "delete": {
         "tags": ["comment-controller"],
-        "operationId": "delete_7",
+        "operationId": "delete_6",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": { "204": { "description": "No Content" } }
+      }
+    },
+    "/api/v1/admin/suspensions/{userId}": {
+      "delete": {
+        "tags": ["suspension-controller"],
+        "operationId": "reinstate",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
         "responses": { "204": { "description": "No Content" } }
       }
@@ -1387,9 +1440,20 @@
           "editedAt": { "type": ["string", "null"], "format": "date-time" },
           "likeCount": { "type": "integer", "format": "int32" },
           "commentCount": { "type": "integer", "format": "int32" },
-          "likedByMe": { "type": "boolean" }
+          "likedByMe": { "type": "boolean" },
+          "underReview": { "type": "boolean" }
         },
-        "required": ["author", "commentCount", "content", "createdAt", "editedAt", "id", "likeCount", "likedByMe"]
+        "required": [
+          "author",
+          "commentCount",
+          "content",
+          "createdAt",
+          "editedAt",
+          "id",
+          "likeCount",
+          "likedByMe",
+          "underReview"
+        ]
       },
       "LikeState": {
         "type": "object",
@@ -1450,7 +1514,10 @@
       },
       "ReportDecision": {
         "type": "object",
-        "properties": { "verdict": { "type": "string", "enum": ["DISMISS", "REMOVE"] } },
+        "properties": {
+          "verdict": { "type": "string", "enum": ["DISMISS", "REMOVE", "SUSPEND"] },
+          "suspensionDays": { "type": ["integer", "null"], "format": "int32", "maximum": 365, "minimum": 1 }
+        },
         "required": ["verdict"]
       },
       "RegisterUserRequest": {
@@ -1475,6 +1542,16 @@
         },
         "required": ["reason"]
       },
+      "PasswordConfirmation": {
+        "type": "object",
+        "properties": { "password": { "type": "string", "minLength": 1 } },
+        "required": ["password"]
+      },
+      "ScheduledDeletion": {
+        "type": "object",
+        "properties": { "dueAt": { "type": "string", "format": "date-time" } },
+        "required": ["dueAt"]
+      },
       "CommentRequest": {
         "type": "object",
         "properties": { "content": { "type": "string", "maxLength": 1000, "minLength": 0 } },
@@ -1487,9 +1564,10 @@
           "postId": { "type": "string", "format": "uuid" },
           "author": { "$ref": "#/components/schemas/UserSummary" },
           "content": { "type": "string" },
-          "createdAt": { "type": "string", "format": "date-time" }
+          "createdAt": { "type": "string", "format": "date-time" },
+          "underReview": { "type": "boolean" }
         },
-        "required": ["author", "content", "createdAt", "id", "postId"]
+        "required": ["author", "content", "createdAt", "id", "postId", "underReview"]
       },
       "StartConversationRequest": {
         "type": "object",
@@ -1761,6 +1839,23 @@
         "properties": { "count": { "type": "integer", "format": "int64" } },
         "required": ["count"]
       },
+      "CursorPageSuspendedAccount": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/SuspendedAccount" } },
+          "nextCursor": { "type": ["string", "null"] }
+        },
+        "required": ["items", "nextCursor"]
+      },
+      "SuspendedAccount": {
+        "type": "object",
+        "properties": {
+          "user": { "$ref": "#/components/schemas/UserSummary" },
+          "since": { "type": "string", "format": "date-time" },
+          "until": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "required": ["since", "until", "user"]
+      },
       "CursorPageReportView": {
         "type": "object",
         "properties": {
@@ -1784,11 +1879,13 @@
           "details": { "type": ["string", "null"] },
           "reporter": { "anyOf": [{ "$ref": "#/components/schemas/UserSummary" }, { "type": "null" }] },
           "createdAt": { "type": "string", "format": "date-time" },
-          "openReportsOnTarget": { "type": "integer", "format": "int64" }
+          "openReportsOnTarget": { "type": "integer", "format": "int64" },
+          "hidden": { "type": "boolean" }
         },
         "required": [
           "createdAt",
           "details",
+          "hidden",
           "id",
           "openReportsOnTarget",
           "reason",

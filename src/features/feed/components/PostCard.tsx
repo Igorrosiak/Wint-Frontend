@@ -5,6 +5,7 @@ import type { Post } from "../../../shared/api/types";
 import { formatCount, formatRelative } from "../../../shared/lib/format";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { RichText } from "../../../shared/ui/RichText";
+import { UnderReviewNotice } from "../../../shared/ui/UnderReviewNotice";
 import { toastStore } from "../../../shared/ui/toast";
 import { ReportButton } from "../../moderation";
 import { useEditPost } from "../api";
@@ -26,6 +27,7 @@ export function PostCard({ post, viewerId, commentsOpen = false, onDeleted }: Po
     <article aria-labelledby={`post-${post.id}-author`} className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
       <PostHeader post={post} isAuthor={isAuthor} canReport={viewerId !== null && !isAuthor}
         onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)} />
+      {post.underReview && <UnderReviewNotice className="mt-3" />}
       {editing ? (
         <div className="mt-3">
           <PostEditor initial={post.content} label="Editar post" submitLabel="Salvar" pending={edit.isPending}

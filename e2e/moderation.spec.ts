@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { makeModerator, newUser, openAs, publish, registerVerified, signIn } from "./support/users";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { makeModerator, newUser, openAs, PASSWORD, publish, registerVerified, signIn, type User } from "./support/users";
 
 test("a reported post is removed by a moderator", async ({ page, browser, request }) => {
   const ana = newUser("Ana");
@@ -55,4 +55,51 @@ test("a block hides each person's posts from the other", async ({ page, browser,
   await brunoPage.goto("/feed");
   await expect(brunoPage.getByText(own)).toBeVisible();
   await expect(brunoPage.getByText(content)).toBeHidden();
+});
+
+/** Reports through the API: how many there are matters here, not how they are filed. */
+async function reportAs(request: APIRequestContext, user: User, postId: string): Promise<void> {
+  const login = await request.post("/api/v1/auth/login", { data: { email: user.email, password: PASSWORD } });
+  const { accessToken } = await login.json() as { accessToken: string };
+  const response = await request.post(`/api/v1/posts/${postId}/report`, {
+    data: { reason: "SPAM" }, headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  expect(response.status()).toBe(202);
+}
+
+test("ten reports hide a post, and its author can be suspended", async ({ page, browser, request }) => {
+  const ana = newUser("Ana");
+  const moderator = newUser("Moderadora");
+  // As many as the API's wint.moderation.auto-hide-after.
+  const reporters = Array.from({ length: 10 }, () => newUser("Denunciante"));
+  await Promise.all([ana, moderator, ...reporters].map((user) => registerVerified(request, user)));
+  makeModerator(moderator);
+  await signIn(page, ana);
+  const content = `Ganhe dinheiro sem sair de casa ${ana.username}`;
+  await publish(page, content);
+  const card = page.getByRole("article").filter({ hasText: content });
+  const postId = (await card.locator("time").locator("..").getAttribute("href"))?.split("/").pop() ?? "";
+
+  await Promise.all(reporters.map((reporter) => reportAs(request, reporter, postId)));
+
+  await page.reload();
+  await expect(card.getByText(/Em análise pela moderação/)).toBeVisible();
+  const moderatorPage = await openAs(browser, moderator);
+  await moderatorPage.goto(`/profile/${ana.username}`);
+  await expect(moderatorPage.getByRole("heading", { name: ana.name })).toBeVisible();
+  await expect(moderatorPage.getByText(content)).toBeHidden();
+
+  await moderatorPage.getByRole("link", { name: "Moderação" }).click();
+  const report = moderatorPage.getByRole("article", { name: "Denúncia de post" }).filter({ hasText: content }).first();
+  await expect(report.getByText(/Oculto automaticamente/)).toBeVisible();
+  await report.getByRole("button", { name: "Suspender conta" }).click();
+  await moderatorPage.getByRole("dialog").getByRole("button", { name: "Suspender" }).click();
+  await expect(moderatorPage.getByText("Conta suspensa", { exact: true })).toBeVisible();
+
+  const anaAgain = await (await browser.newContext({ baseURL: new URL(page.url()).origin })).newPage();
+  await anaAgain.goto("/login");
+  await anaAgain.getByLabel("Email").fill(ana.email);
+  await anaAgain.getByLabel("Senha").fill(PASSWORD);
+  await anaAgain.getByRole("button", { name: "Entrar" }).click();
+  await expect(anaAgain.getByText(/Sua conta está suspensa até/)).toBeVisible();
 });

@@ -4,6 +4,7 @@ import { formatRelative } from "../../../shared/lib/format";
 import { Avatar } from "../../../shared/ui/Avatar";
 import { RichText } from "../../../shared/ui/RichText";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
+import { UnderReviewNotice } from "../../../shared/ui/UnderReviewNotice";
 import { ReportButton } from "../../moderation";
 import { useAddComment, useComments, useDeleteComment } from "../api";
 import { PostEditor } from "./PostEditor";
@@ -60,6 +61,7 @@ function CommentItem({ comment, postId, canDelete, canReport }: CommentItemProps
           {canReport && <ReportButton target={{ kind: "comment", id: comment.id }} className="ml-auto text-xs" />}
         </div>
         <RichText text={comment.content} className="text-sm text-gray-800" />
+        {comment.underReview && <UnderReviewNotice className="mt-2" />}
       </div>
     </li>
   );

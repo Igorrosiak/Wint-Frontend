@@ -55,11 +55,12 @@ export const postId = (n: number) => `0190f0c4-0000-7000-8000-${String(n).padSta
 
 export const postBy = (author: UserAccount, n: number, overrides: Partial<Post> = {}): Post => ({
   id: postId(n), author: authorOf(author), content: `Post ${n} by ${author.name}`, createdAt: "2026-12-18T10:00:00Z",
-  editedAt: null, likeCount: 0, commentCount: 0, likedByMe: false, ...overrides,
+  editedAt: null, likeCount: 0, commentCount: 0, likedByMe: false, underReview: false, ...overrides,
 });
 
 export const commentBy = (author: UserAccount, postKey: string, n: number): Comment => ({
   id: `c${n}`, postId: postKey, author: authorOf(author), content: `Comment ${n}`, createdAt: "2026-12-18T11:00:00Z",
+  underReview: false,
 });
 
 export const pageOf = <T>(items: T[], nextCursor: string | null = null): CursorPage<T> => ({ items, nextCursor });
