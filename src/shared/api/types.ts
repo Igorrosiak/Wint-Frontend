@@ -23,6 +23,7 @@ export type UnreadCount = Schemas["UnreadCount"];
 export type Report = Schemas["ReportView"];
 export type ReportReason = Schemas["ReportRequest"]["reason"];
 export type ReportVerdict = Schemas["ReportDecision"]["verdict"];
+export type GitHubOverview = Schemas["GitHubOverview"];
 
 /** Payloads of the live event stream (GET /api/v1/stream), by event name. */
 export type LiveEventMap = {

@@ -761,6 +761,21 @@
         }
       }
     },
+    "/api/v1/users/{userId}/github": {
+      "get": {
+        "tags": ["git-hub-controller"],
+        "operationId": "overview",
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/GitHubOverview" } } }
+          }
+        }
+      }
+    },
     "/api/v1/users/{userId}/following": {
       "get": {
         "tags": ["network-controller"],
@@ -1402,6 +1417,47 @@
           "nextCursor": { "type": ["string", "null"] }
         },
         "required": ["items", "nextCursor"]
+      },
+      "GitHubOverview": {
+        "type": "object",
+        "properties": {
+          "login": { "type": "string" },
+          "name": { "type": ["string", "null"] },
+          "profileUrl": { "type": "string" },
+          "publicRepos": { "type": "integer", "format": "int32" },
+          "followers": { "type": "integer", "format": "int32" },
+          "languages": { "type": "array", "items": { "$ref": "#/components/schemas/LanguageShare" } },
+          "repositories": { "type": "array", "items": { "$ref": "#/components/schemas/Repository" } },
+          "fetchedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "fetchedAt",
+          "followers",
+          "languages",
+          "login",
+          "name",
+          "profileUrl",
+          "publicRepos",
+          "repositories"
+        ]
+      },
+      "LanguageShare": {
+        "type": "object",
+        "properties": { "name": { "type": "string" }, "repositories": { "type": "integer", "format": "int32" } },
+        "required": ["name", "repositories"]
+      },
+      "Repository": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "url": { "type": "string" },
+          "language": { "type": ["string", "null"] },
+          "stars": { "type": "integer", "format": "int32" },
+          "forks": { "type": "integer", "format": "int32" },
+          "pushedAt": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "required": ["description", "forks", "language", "name", "pushedAt", "stars", "url"]
       },
       "CursorPageUserSummary": {
         "type": "object",

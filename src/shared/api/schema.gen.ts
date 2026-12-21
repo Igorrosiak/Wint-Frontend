@@ -580,6 +580,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{userId}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{userId}/following": {
         parameters: {
             query?: never;
@@ -1085,6 +1101,36 @@ export interface components {
         CursorPagePostView: {
             items: components["schemas"]["PostView"][];
             nextCursor: string | null;
+        };
+        GitHubOverview: {
+            login: string;
+            name: string | null;
+            profileUrl: string;
+            /** Format: int32 */
+            publicRepos: number;
+            /** Format: int32 */
+            followers: number;
+            languages: components["schemas"]["LanguageShare"][];
+            repositories: components["schemas"]["Repository"][];
+            /** Format: date-time */
+            fetchedAt: string;
+        };
+        LanguageShare: {
+            name: string;
+            /** Format: int32 */
+            repositories: number;
+        };
+        Repository: {
+            name: string;
+            description: string | null;
+            url: string;
+            language: string | null;
+            /** Format: int32 */
+            stars: number;
+            /** Format: int32 */
+            forks: number;
+            /** Format: date-time */
+            pushedAt: string | null;
         };
         CursorPageUserSummary: {
             items: components["schemas"]["UserSummary"][];
@@ -2424,6 +2470,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CursorPagePostView"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GitHubOverview"];
                 };
             };
         };

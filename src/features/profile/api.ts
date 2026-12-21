@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
-import { unwrap } from "../../shared/api/problem";
+import { ApiError, unwrap } from "../../shared/api/problem";
 import { sessionStore } from "../../shared/api/session";
 import type {
   BlogInput, BlogSummary, PortfolioItem, PortfolioItemInput, ProfileInput, Recommendation,
@@ -14,6 +14,26 @@ export const profileKeys = {
   profile: (username: string) => ["profile", username] as const,
   section: (userId: string, section: string) => ["users", userId, section] as const,
 };
+
+/**
+ * The member's public GitHub activity, or null when their profile links no GitHub account (or one
+ * GitHub does not know). Other errors, such as GitHub being down, are errors.
+ */
+export function useGitHub(userId: string, linked: boolean) {
+  return useQuery({
+    queryKey: profileKeys.section(userId, "github"),
+    queryFn: async () => {
+      try {
+        return unwrap(await api.GET("/api/v1/users/{userId}/github", path(userId)));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    enabled: linked,
+    staleTime: 10 * 60_000,
+  });
+}
 
 export function useProfile(username: string) {
   return useQuery({
