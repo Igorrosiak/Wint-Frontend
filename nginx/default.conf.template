@@ -8,6 +8,18 @@ map $http_host $forwarded_port {
 server {
   listen 80;
   root /usr/share/nginx/html;
+  server_tokens off;
+
+  # The API takes photos up to 5 MB; nginx's default of 1 MB would refuse them first.
+  client_max_body_size 6m;
+
+  # Off by default in nginx: the main bundle goes from about 400 kB to 130 kB on the wire.
+  # text/event-stream is left out on purpose, since compressing would hold live events back.
+  gzip on;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_min_length 1024;
+  gzip_types text/css application/javascript application/json application/problem+json application/manifest+json image/svg+xml;
 
   # Same-origin API: the HttpOnly refresh cookie never crosses origins.
   # Spring Security already sets the security headers on API responses.
