@@ -31,16 +31,31 @@ describe("account settings", () => {
     expect(bodies).toEqual([{ password: "my-password" }]);
   });
 
-  it("deletes only once the person says it is permanent, and stays put on a wrong password", async () => {
+  it("schedules the deletion and says until when it can be undone", async () => {
+    server.use(http.post(`${API}/users/me/deletion`, () =>
+      HttpResponse.json({ dueAt: "2027-01-04T15:00:00Z" }, { status: 202 })));
+    renderRoute("/settings/account", ada);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Excluir conta" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByLabelText(/não dá para desfazer/));
+    await userEvent.type(within(dialog).getByLabelText("Confirme sua senha"), "my-password");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Excluir minha conta" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("será excluída em 4 de janeiro de 2027");
+    await waitFor(() => expect(sessionStore.getSnapshot().status).toBe("anonymous"));
+  });
+
+  it("deletes only once the person accepts it, and stays put on a wrong password", async () => {
     server.use(http.post(`${API}/users/me/deletion`, () => problem(422, { detail: "Senha incorreta" })));
     const { router } = renderRoute("/settings/account", ada);
 
     await userEvent.click(await screen.findByRole("button", { name: "Excluir conta" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Confirme sua senha"), "wrong");
-    const confirm = within(dialog).getByRole("button", { name: "Excluir para sempre" });
+    const confirm = within(dialog).getByRole("button", { name: "Excluir minha conta" });
     expect(confirm).toBeDisabled();
-    await userEvent.click(within(dialog).getByLabelText("Entendi que isso é permanente"));
+    await userEvent.click(within(dialog).getByLabelText(/não dá para desfazer/));
     await userEvent.click(confirm);
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Senha incorreta");

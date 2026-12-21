@@ -96,7 +96,7 @@ Content hidden after several reports carries `underReview`, which the API sets o
 
 ## Account settings
 
-`/settings/account` lets people deactivate their account or delete it for good (`CloseAccountDialog`). Both spell out the consequences and ask for the password; deletion also asks to acknowledge that it is permanent. Afterwards the app goes to the sign-in page with a notice, then drops the session and the query cache. Someone suspended learns it, with the end date, when signing in (`account.suspended` in `errorMessage`). The rules live in the API's ADR-0016.
+`/settings/account` lets people deactivate their account or delete it, with 14 days to change their mind (`CloseAccountDialog`). Both spell out the consequences and ask for the password; deletion also asks to acknowledge that there is no way back after that. Afterwards the app goes to the sign-in page with a notice (for a deletion, its date), then drops the session and the query cache. Someone suspended learns it, with the end date, when signing in (`account.suspended` in `errorMessage`). The rules live in the API's ADR-0016.
 
 ## Mentions and hashtags
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { newUser, openAs, PASSWORD, registerVerified, signIn } from "./support/users";
 
-test("an account can be deactivated, brought back and deleted for good", async ({ page, browser, request }) => {
+test("an account comes back by signing in, whether deactivated or waiting to be deleted", async ({ page, browser, request }) => {
   const ana = newUser("Ana");
   const bruno = newUser("Bruno");
   await registerVerified(request, ana);
@@ -23,14 +23,14 @@ test("an account can be deactivated, brought back and deleted for good", async (
 
   await page.goto("/settings/account");
   await page.getByRole("button", { name: "Excluir conta" }).click();
-  await page.getByLabel("Entendi que isso é permanente").check();
+  await page.getByLabel(/não dá para desfazer/).check();
   await page.getByLabel("Confirme sua senha").fill(PASSWORD);
-  await page.getByRole("button", { name: "Excluir para sempre" }).click();
-  await expect(page.getByText(/foram excluídos/)).toBeVisible();
+  await page.getByRole("button", { name: "Excluir minha conta" }).click();
+  await expect(page.getByText(/Sua conta será excluída em/)).toBeVisible();
 
-  await page.getByLabel("Email").fill(ana.email);
-  await page.getByLabel("Senha").fill(PASSWORD);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
   expect((await request.get(`/api/v1/users/${ana.username}`)).status()).toBe(404);
+
+  await signIn(page, ana);
+  await brunoPage.reload();
+  await expect(anaHeading).toBeVisible();
 });

@@ -484,12 +484,17 @@
     "/api/v1/users/me/deletion": {
       "post": {
         "tags": ["user-controller"],
-        "operationId": "delete_6",
+        "operationId": "scheduleDeletion",
         "requestBody": {
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PasswordConfirmation" } } },
           "required": true
         },
-        "responses": { "204": { "description": "No Content" } }
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": { "*/*": { "schema": { "$ref": "#/components/schemas/ScheduledDeletion" } } }
+          }
+        }
       }
     },
     "/api/v1/users/me/deactivation": {
@@ -1249,7 +1254,7 @@
     "/api/v1/comments/{id}": {
       "delete": {
         "tags": ["comment-controller"],
-        "operationId": "delete_7",
+        "operationId": "delete_6",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
@@ -1541,6 +1546,11 @@
         "type": "object",
         "properties": { "password": { "type": "string", "minLength": 1 } },
         "required": ["password"]
+      },
+      "ScheduledDeletion": {
+        "type": "object",
+        "properties": { "dueAt": { "type": "string", "format": "date-time" } },
+        "required": ["dueAt"]
       },
       "CommentRequest": {
         "type": "object",

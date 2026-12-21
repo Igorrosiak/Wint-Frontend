@@ -57,7 +57,7 @@ test("a block hides each person's posts from the other", async ({ page, browser,
   await expect(brunoPage.getByText(content)).toBeHidden();
 });
 
-/** Reports through the API: only the third report, not how it is filed, matters here. */
+/** Reports through the API: how many there are matters here, not how they are filed. */
 async function reportAs(request: APIRequestContext, user: User, postId: string): Promise<void> {
   const login = await request.post("/api/v1/auth/login", { data: { email: user.email, password: PASSWORD } });
   const { accessToken } = await login.json() as { accessToken: string };
@@ -67,11 +67,12 @@ async function reportAs(request: APIRequestContext, user: User, postId: string):
   expect(response.status()).toBe(202);
 }
 
-test("three reports hide a post, and its author can be suspended", async ({ page, browser, request }) => {
+test("ten reports hide a post, and its author can be suspended", async ({ page, browser, request }) => {
   const ana = newUser("Ana");
   const moderator = newUser("Moderadora");
-  const reporters = [newUser("Bia"), newUser("Caio"), newUser("Davi")];
-  for (const user of [ana, moderator, ...reporters]) await registerVerified(request, user);
+  // As many as the API's wint.moderation.auto-hide-after.
+  const reporters = Array.from({ length: 10 }, () => newUser("Denunciante"));
+  await Promise.all([ana, moderator, ...reporters].map((user) => registerVerified(request, user)));
   makeModerator(moderator);
   await signIn(page, ana);
   const content = `Ganhe dinheiro sem sair de casa ${ana.username}`;
@@ -79,7 +80,7 @@ test("three reports hide a post, and its author can be suspended", async ({ page
   const card = page.getByRole("article").filter({ hasText: content });
   const postId = (await card.locator("time").locator("..").getAttribute("href"))?.split("/").pop() ?? "";
 
-  for (const reporter of reporters) await reportAs(request, reporter, postId);
+  await Promise.all(reporters.map((reporter) => reportAs(request, reporter, postId)));
 
   await page.reload();
   await expect(card.getByText(/Em análise pela moderação/)).toBeVisible();

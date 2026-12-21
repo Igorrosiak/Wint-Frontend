@@ -333,7 +333,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["delete_6"];
+        post: operations["scheduleDeletion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1026,7 +1026,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1233,6 +1233,10 @@ export interface components {
         };
         PasswordConfirmation: {
             password: string;
+        };
+        ScheduledDeletion: {
+            /** Format: date-time */
+            dueAt: string;
         };
         CommentRequest: {
             content: string;
@@ -2294,7 +2298,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    scheduleDeletion: {
         parameters: {
             query?: never;
             header?: never;
@@ -2307,12 +2311,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["ScheduledDeletion"];
+                };
             };
         };
     };
@@ -3367,7 +3373,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;

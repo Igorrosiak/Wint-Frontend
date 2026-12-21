@@ -16,12 +16,12 @@ const copy: Record<Closing, { title: string; confirm: string; consequences: stri
     ],
   },
   deletion: {
-    title: "Excluir conta definitivamente",
-    confirm: "Excluir para sempre",
+    title: "Excluir conta",
+    confirm: "Excluir minha conta",
     consequences: [
-      "Perfil, foto, currículo, posts, comentários, curtidas e artigos são apagados.",
-      "Suas conversas são apagadas também para as outras pessoas.",
-      "Não tem como desfazer, nem falando com a gente.",
+      "Sua conta some para todo mundo agora e é apagada de vez em 14 dias.",
+      "Mudou de ideia? Entrar de novo dentro desse prazo cancela a exclusão.",
+      "Depois disso, perfil, currículo, posts, comentários e artigos são apagados, e suas conversas também, inclusive para as outras pessoas.",
     ],
   },
 };
@@ -50,7 +50,7 @@ export function CloseAccountDialog({ kind, onClose, onClosed }: Props) {
         {kind === "deletion" && (
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={understood} onChange={(event) => setUnderstood(event.target.checked)} />
-            Entendi que isso é permanente
+            Entendi que, depois de 14 dias, não dá para desfazer
           </label>
         )}
         <TextField label="Confirme sua senha" type="password" autoComplete="current-password" value={password}

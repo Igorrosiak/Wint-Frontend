@@ -31,7 +31,7 @@ export function AccountSettingsPage() {
 
       <section aria-labelledby="delete" className="mt-4 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
         <h2 id="delete" className="text-lg font-semibold text-red-700">Excluir conta</h2>
-        <p className="mt-1 mb-4 text-gray-600">Apaga a conta e tudo o que é seu, para sempre.</p>
+        <p className="mt-1 mb-4 text-gray-600">Apaga a conta e tudo o que é seu. Você tem 14 dias para mudar de ideia.</p>
         <Button variant="danger" onClick={() => setClosing("deletion")}>Excluir conta</Button>
       </section>
 
