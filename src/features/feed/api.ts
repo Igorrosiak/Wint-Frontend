@@ -4,10 +4,9 @@ import { errorMessage, unwrap } from "../../shared/api/problem";
 import type { Comment, CursorPage, LikeState, Post } from "../../shared/api/types";
 import { toastStore } from "../../shared/ui/toast";
 import { findCachedPost, postKeys, prependPost, removePost, updatePost, type FeedScope } from "./cache";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 const PAGE_SIZE = 10;
-
-const pageQuery = (cursor: string | undefined, limit: number) => ({ limit, ...(cursor ? { cursor } : {}) });
 
 async function fetchPosts(scope: FeedScope, cursor: string | undefined, limit = PAGE_SIZE): Promise<CursorPage<Post>> {
   const query = pageQuery(cursor, limit);
@@ -44,8 +43,7 @@ export function usePosts(scope: FeedScope, enabled = true) {
   return useInfiniteQuery({
     queryKey: postKeys.list(scope),
     queryFn: ({ pageParam }) => fetchPosts(scope, pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
     enabled,
   });
 }
@@ -136,8 +134,7 @@ export function useComments(postId: string, enabled: boolean) {
       unwrap(await api.GET("/api/v1/posts/{postId}/comments", {
         params: { path: { postId }, query: pageQuery(pageParam, PAGE_SIZE) },
       })),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
     enabled,
   });
 }

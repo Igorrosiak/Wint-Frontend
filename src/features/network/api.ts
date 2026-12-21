@@ -3,6 +3,7 @@ import { api } from "../../shared/api/client";
 import { errorMessage, unwrap } from "../../shared/api/problem";
 import type { CursorPage, FollowStats, UserSummary } from "../../shared/api/types";
 import { toastStore } from "../../shared/ui/toast";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 export type UserListKind = "followers" | "following";
 
@@ -53,14 +54,13 @@ export function useUserList(userId: string, kind: UserListKind, enabled: boolean
   return useInfiniteQuery({
     queryKey: networkKeys.list(userId, kind),
     queryFn: async ({ pageParam }): Promise<CursorPage<UserSummary>> => {
-      const query = { limit: 20, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, 20);
       const request = { params: { path: { userId }, query } };
       return unwrap(await (kind === "followers"
         ? api.GET("/api/v1/users/{userId}/followers", request)
         : api.GET("/api/v1/users/{userId}/following", request)));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
     enabled,
   });
 }

@@ -38,7 +38,7 @@ export function UserSearch() {
 
   return (
     <div className="relative w-full max-w-xs">
-      <FaSearch aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400" />
+      <FaSearch aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500" />
       <input type="search" role="combobox" aria-label="Buscar pessoas" placeholder="Buscar pessoas"
         aria-expanded={visible} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={visible ? `${listId}-${active}` : undefined}

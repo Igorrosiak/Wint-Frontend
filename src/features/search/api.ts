@@ -8,11 +8,8 @@ export function useUserSearch(query: string) {
   const term = query.trim();
   return useQuery({
     queryKey: ["search", "users", term],
-    queryFn: async () => {
-      // springdoc describes Spring's Pageable as one object, but the API reads flat page/size params.
-      const query = { q: term, page: 0, size: 6 } as unknown as { q: string; pageable: never };
-      return unwrap(await api.GET("/api/v1/users", { params: { query } })).content;
-    },
+    queryFn: async () =>
+      unwrap(await api.GET("/api/v1/users", { params: { query: { q: term, page: 0, size: 6 } } })).content,
     enabled: term.length >= MIN_QUERY_LENGTH,
     placeholderData: keepPreviousData,
     staleTime: 60_000,

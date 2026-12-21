@@ -1294,13 +1294,6 @@ export interface components {
         VerifyEmailRequest: {
             token: string;
         };
-        Pageable: {
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            sort: string[];
-        };
         PageMetadata: {
             /** Format: int64 */
             size: number;
@@ -2163,9 +2156,10 @@ export interface operations {
     };
     search: {
         parameters: {
-            query: {
+            query?: {
                 q?: string;
-                pageable: components["schemas"]["Pageable"];
+                page?: number;
+                size?: number;
             };
             header?: never;
             path?: never;

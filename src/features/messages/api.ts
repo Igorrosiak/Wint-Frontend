@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { api } from "../../shared/api/client";
 import { ApiError, unwrap } from "../../shared/api/problem";
 import type { Conversation, CursorPage, Message, SocketEventMap, UserProfile } from "../../shared/api/types";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 const INBOX_PAGE = 20;
 const HISTORY_PAGE = 30;
@@ -31,11 +32,10 @@ export function useInbox() {
   return useInfiniteQuery({
     queryKey: messageKeys.inbox,
     queryFn: async ({ pageParam }): Promise<CursorPage<Conversation>> => {
-      const query = { limit: INBOX_PAGE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, INBOX_PAGE);
       return unwrap(await api.GET("/api/v1/conversations", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
@@ -51,11 +51,10 @@ export function useHistory(id: string) {
   return useInfiniteQuery({
     queryKey: messageKeys.history(id),
     queryFn: async ({ pageParam }): Promise<CursorPage<Message>> => {
-      const query = { limit: HISTORY_PAGE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, HISTORY_PAGE);
       return unwrap(await api.GET("/api/v1/conversations/{id}/messages", { params: { path: { id }, query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 

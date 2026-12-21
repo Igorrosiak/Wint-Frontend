@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { api } from "../../shared/api/client";
 import { unwrap } from "../../shared/api/problem";
 import type { CursorPage, Notification, UnreadCount } from "../../shared/api/types";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 const PAGE_SIZE = 20;
 
@@ -26,11 +27,10 @@ export function useInbox() {
   return useInfiniteQuery({
     queryKey: notificationKeys.inbox,
     queryFn: async ({ pageParam }): Promise<CursorPage<Notification>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/notifications", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 

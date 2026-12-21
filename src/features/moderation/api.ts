@@ -5,6 +5,7 @@ import type {
   CursorPage, Report, ReportDecision, ReportReason, ReportVerdict, SuspendedAccount, UserSummary,
 } from "../../shared/api/types";
 import { toastStore } from "../../shared/ui/toast";
+import { cursorPaging, pageQuery } from "../../shared/api/paging";
 
 const PAGE_SIZE = 20;
 
@@ -81,11 +82,10 @@ export function useBlockedUsers() {
   return useInfiniteQuery({
     queryKey: moderationKeys.blocked,
     queryFn: async ({ pageParam }): Promise<CursorPage<UserSummary>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/users/me/blocks", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
@@ -93,11 +93,10 @@ export function useReportQueue() {
   return useInfiniteQuery({
     queryKey: moderationKeys.queue,
     queryFn: async ({ pageParam }): Promise<CursorPage<Report>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/admin/reports", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
@@ -126,11 +125,10 @@ export function useSuspendedAccounts() {
   return useInfiniteQuery({
     queryKey: moderationKeys.suspended,
     queryFn: async ({ pageParam }): Promise<CursorPage<SuspendedAccount>> => {
-      const query = { limit: PAGE_SIZE, ...(pageParam ? { cursor: pageParam } : {}) };
+      const query = pageQuery(pageParam, PAGE_SIZE);
       return unwrap(await api.GET("/api/v1/admin/suspensions", { params: { query } }));
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    ...cursorPaging,
   });
 }
 
