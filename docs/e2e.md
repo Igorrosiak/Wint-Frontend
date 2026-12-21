@@ -18,6 +18,7 @@ npm run e2e:down   # stops everything and drops the data
 | `account.spec.ts` | Sign-up, verification email and link, first post; forgotten password reset through the email |
 | `social.spec.ts` | A follow and a like from another browser reach the author live (SSE through nginx) |
 | `mentions.spec.ts` | A mention picked from the suggestions notifies the person live; the hashtag link lists the post |
+| `resume.spec.ts` | The résumé PDF downloads; the public link `/u/{username}` is served through nginx with its Open Graph tags and opens the full profile |
 | `moderation.spec.ts` | A reported post is removed by a moderator; a block hides each person's posts |
 
 Write new ones the same way: fresh users per test (`newUser`, `registerVerified`), roles and labels for locators, and wait for what the user sees.
