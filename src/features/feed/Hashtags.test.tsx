@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ada, grace, pageOf, postBy } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
 import { API, server } from "../../test/server";
@@ -61,6 +61,39 @@ describe("mentions and hashtags", () => {
     await userEvent.type(box, "pela ajuda");
     await userEvent.click(screen.getByRole("button", { name: "Publicar" }));
     await waitFor(() => expect(published).toBe("Valeu @grace pela ajuda"));
+  });
+
+  it("leaves the caret alone once the person types on, however late the next frame comes", async () => {
+    const frames: FrameRequestCallback[] = [];
+    const slowFrames = vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) => frames.push(frame));
+    try {
+      renderRoute("/feed", ada);
+      const box = await screen.findByRole("textbox", { name: "Escreva um post" });
+      await userEvent.type(box, "Valeu @gr");
+      await screen.findByRole("option", { name: /Grace Hopper/ });
+      await userEvent.keyboard("{Enter}");
+
+      await userEvent.keyboard("hoje ");
+      frames.forEach((frame) => frame(0));
+      await userEvent.keyboard("#k6");
+
+      expect(box).toHaveValue("Valeu @grace hoje #k6");
+    } finally {
+      slowFrames.mockRestore();
+    }
+  });
+
+  it("puts the caret after a mention completed in the middle of the text", async () => {
+    renderRoute("/feed", ada);
+    const box = await screen.findByRole("textbox", { name: "Escreva um post" });
+    await userEvent.type(box, "Valeu  demais");
+    await userEvent.type(box, "@gr", { initialSelectionStart: 6, initialSelectionEnd: 6 });
+    await screen.findByRole("option", { name: /Grace Hopper/ });
+    await userEvent.keyboard("{Enter}");
+
+    await userEvent.keyboard("ajudou ");
+
+    expect(box).toHaveValue("Valeu @grace ajudou demais");
   });
 
   it("closes the suggestions on Escape and keeps the text", async () => {
