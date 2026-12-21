@@ -3,7 +3,7 @@ import { errorMessage } from "../../../shared/api/problem";
 import { Button } from "../../../shared/ui/Button";
 import { MentionTextarea } from "../../search";
 
-export const MAX_POST_LENGTH = 3000;
+const MAX_POST_LENGTH = 3000;
 
 type PostEditorProps = {
   initial?: string;
@@ -14,12 +14,15 @@ type PostEditorProps = {
   error: unknown;
   onSubmit: (content: string) => Promise<unknown>;
   onCancel?: () => void;
+  /** The API's limit for this kind of text. */
+  maxLength?: number;
 };
 
 /** Text box for writing or editing a post: @mention suggestions, live character count, Ctrl/⌘ + Enter to send. */
-export function PostEditor({ initial = "", label, placeholder, submitLabel, pending, error, onSubmit, onCancel }: PostEditorProps) {
+export function PostEditor(props: PostEditorProps) {
+  const { initial = "", label, placeholder, submitLabel, pending, error, onSubmit, onCancel, maxLength = MAX_POST_LENGTH } = props;
   const [content, setContent] = useState(initial);
-  const remaining = MAX_POST_LENGTH - content.length;
+  const remaining = maxLength - content.length;
   const canSubmit = content.trim().length > 0 && remaining >= 0 && !pending;
 
   const submit = async (event?: FormEvent) => {
@@ -51,9 +54,9 @@ export function PostEditor({ initial = "", label, placeholder, submitLabel, pend
         rows={Math.min(8, Math.max(2, content.split("\n").length))}
         className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"
       />
-      {error ? <p role="alert" className="text-sm text-red-500">{errorMessage(error)}</p> : null}
+      {error ? <p role="alert" className="text-sm text-red-600">{errorMessage(error)}</p> : null}
       <div className="flex items-center justify-end gap-3">
-        <span className={`text-xs tabular-nums ${remaining < 0 ? "text-red-500" : "text-gray-400"}`} aria-live="polite">
+        <span className={`text-xs tabular-nums ${remaining < 0 ? "text-red-600" : "text-gray-500"}`} aria-live="polite">
           {remaining < 200 ? `${remaining} caracteres restantes` : ""}
         </span>
         {onCancel && <Button variant="ghost" onClick={onCancel}>Cancelar</Button>}

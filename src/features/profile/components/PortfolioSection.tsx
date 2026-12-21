@@ -15,7 +15,7 @@ export function PortfolioSection({ userId, isOwner }: SectionProps) {
   const dialog = useDialog();
 
   return (
-    <Section id="portfolio" eyebrow="Portfolio" title="Projetos" tinted
+    <Section id="portfolio" eyebrow="Portfólio" title="Projetos" tinted
       action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} />
       <OwnedList

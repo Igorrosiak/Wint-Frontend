@@ -56,7 +56,7 @@ function Overview({ overview }: { overview: GitHubOverview }) {
       {overview.repositories.length === 0
         ? <p className="text-gray-600">Nenhum repositório público próprio ainda.</p>
         : <RepositoryGrid overview={overview} />}
-      <p className="text-xs text-gray-400">Atualizado {formatRelative(overview.fetchedAt)}.</p>
+      <p className="text-xs text-gray-500">Atualizado {formatRelative(overview.fetchedAt)}.</p>
     </div>
   );
 }

@@ -6,6 +6,8 @@ import { Avatar } from "../../../shared/ui/Avatar";
 import { Modal } from "../../../shared/ui/Modal";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
 import { useFollowStats, useUserList, type UserListKind } from "../api";
+import { itemsOf } from "../../../shared/api/paging";
+import { LoadMoreButton } from "../../../shared/ui/LoadMoreButton";
 
 const titles: Record<UserListKind, string> = { followers: "Seguidores", following: "Seguindo" };
 
@@ -33,7 +35,7 @@ export function FollowStatsBar({ userId }: { userId: string }) {
 
 function UserList({ userId, kind, onNavigate }: { userId: string; kind: UserListKind; onNavigate: () => void }) {
   const list = useUserList(userId, kind, true);
-  const people = list.data?.pages.flatMap((page) => page.items) ?? [];
+  const people = itemsOf(list.data);
   const sentinel = useInfiniteScroll({
     hasMore: list.hasNextPage, loading: list.isFetchingNextPage, onLoadMore: () => void list.fetchNextPage(), rootMargin: "200px",
   });
@@ -53,11 +55,7 @@ function UserList({ userId, kind, onNavigate }: { userId: string; kind: UserList
         ))}
       </ul>
       <div ref={sentinel} />
-      {list.hasNextPage && (
-        <button type="button" onClick={() => void list.fetchNextPage()} className="mt-2 text-sm font-medium text-brand-700">
-          {list.isFetchingNextPage ? "Carregando..." : "Carregar mais"}
-        </button>
-      )}
+      <LoadMoreButton query={list} />
     </div>
   );
 }

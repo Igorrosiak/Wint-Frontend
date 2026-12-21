@@ -16,20 +16,21 @@ export function RecommendationsSection({ userId, isOwner, viewerId }: SectionPro
   const remove = recommendations.useRemove(userId);
   const dialog = useDialog();
   const alreadyRecommended = data.some((r) => r.author?.id === viewerId);
+  const canDelete = (r: (typeof data)[number]) => isOwner || r.author?.id === viewerId;
   const canRecommend = viewerId !== null && !isOwner && !alreadyRecommended;
 
   return (
-    <Section id="recommendations" eyebrow="Recommendations" title="Recomendações" tinted
+    <Section id="recommendations" eyebrow="Quem trabalhou junto" title="Recomendações" tinted
       action={canRecommend && <Button onClick={dialog.show}>Recomendar</Button>}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} emptyText="Ainda sem recomendações." />
       <OwnedList
         items={data}
         className="grid gap-6 md:grid-cols-2"
-        canDelete={(r) => isOwner || r.author?.id === viewerId}
+        canDelete={canDelete}
         onDelete={(id) => remove.mutate(id)}
         render={(r) => (
           <blockquote className="h-full rounded-xl bg-white p-6 shadow-sm">
-            <p className="text-lg text-gray-700">“{r.description}”</p>
+            <p className={`text-lg text-gray-700 ${canDelete(r) ? "pr-16" : ""}`}>“{r.description}”</p>
             <footer className="mt-4 text-sm text-gray-500">
               {r.author ? <Link to={`/profile/${r.author.username}`} className="font-semibold text-brand-700">{r.author.name}</Link> : "Usuário removido"}
               {" · "}{r.relationship}

@@ -1,14 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { FaBell } from "react-icons/fa";
 import { NavLink, useLocation } from "react-router";
 import { useLiveEvent } from "../../../shared/api/live";
 import { formatCount } from "../../../shared/lib/format";
+import { useUnreadInTitle } from "../../../shared/lib/pageTitle";
 import { toastStore } from "../../../shared/ui/toast";
 import { liveCache, useUnreadCount } from "../api";
 import { describe } from "../describe";
-
-const TITLE = "Wint";
 
 /**
  * Header bell with the unread badge, kept current by live events. Also mirrors the count in the
@@ -26,9 +24,7 @@ export function NotificationBell() {
   useLiveEvent("read", () => liveCache.read(client));
   useLiveEvent("ready", () => liveCache.reconnected(client));
 
-  useEffect(() => {
-    document.title = unread > 0 ? `(${unread}) ${TITLE}` : TITLE;
-  }, [unread]);
+  useUnreadInTitle(unread);
 
   const label = unread > 0 ? `Notificações, ${unread} ${unread === 1 ? "não lida" : "não lidas"}` : "Notificações";
   return (

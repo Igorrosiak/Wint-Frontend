@@ -42,13 +42,20 @@ export function formatDate(isoInstant: string): string {
   return fullDate.format(new Date(isoInstant));
 }
 
-/** Splits a textarea into list items, one per line or comma. */
-export function toList(text: string): string[] {
-  return text
-    .split(/[\n,]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
+const fullDateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeStyle: "short" });
+
+export function formatDateTime(isoInstant: string): string {
+  return fullDateTime.format(new Date(isoInstant));
 }
+
+const splitBy = (separator: RegExp) => (text: string) =>
+  text.split(separator).map((item) => item.trim()).filter(Boolean);
+
+/** List items from a text field, one per line or comma. */
+export const toList = splitBy(/[\n,]/);
+
+/** One item per line: commas belong to the sentence. */
+export const toLines = splitBy(/\n/);
 
 const compact = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
 

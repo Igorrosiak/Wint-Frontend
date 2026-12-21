@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { z } from "../../../shared/lib/zod";
 import type { UserProfile } from "../../../shared/api/types";
 import { useUpdateProfile } from "../api";
 import { ResourceFormDialog, type FieldConfig } from "./ResourceFormDialog";
 
-const optionalUrl = z.union([z.literal(""), z.url("Informe uma URL válida")]).transform((v) => v || undefined);
+const optionalUrl = z.union([z.literal(""), z.url({ protocol: /^https?$/, error: "Informe uma URL válida" }).max(255)]).transform((v) => v || undefined);
 
 const schema = z.object({
   name: z.string().trim().min(1, "Informe seu nome").max(120),

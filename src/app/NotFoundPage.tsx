@@ -1,6 +1,8 @@
 import { Link } from "react-router";
+import { usePageTitle } from "../shared/lib/pageTitle";
 
 export function NotFoundPage() {
+  usePageTitle("Página não encontrada");
   return (
     <main className="grid min-h-[60vh] place-items-center text-center">
       <div>

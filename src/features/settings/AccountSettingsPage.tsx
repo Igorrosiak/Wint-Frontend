@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Button } from "../../shared/ui/Button";
 import { useSession } from "../auth";
 import type { Closing } from "./api";
 import { CloseAccountDialog } from "./CloseAccountDialog";
 
+/** Guards itself instead of using RequireAuth: closing the account leads to sign-in with a notice. */
 export function AccountSettingsPage() {
+  usePageTitle("Configurações da conta");
   const session = useSession();
   const [closing, setClosing] = useState<Closing>();
   const [notice, setNotice] = useState<string>();
   if (notice) return <Navigate to="/login" replace state={{ notice }} />;
-  if (session.status === "anonymous") return <Navigate to="/login" replace />;
+  if (session.status === "anonymous") return <Navigate to="/login" replace state={{ from: "/settings/account" }} />;
   if (session.status !== "authenticated") return null;
 
   return (

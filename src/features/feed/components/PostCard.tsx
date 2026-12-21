@@ -13,6 +13,7 @@ import { CommentsPanel } from "./CommentsPanel";
 import { DeletePostDialog } from "./DeletePostDialog";
 import { LikeButton } from "./LikeButton";
 import { PostEditor } from "./PostEditor";
+import { RelativeTime } from "../../../shared/ui/RelativeTime";
 
 type PostCardProps = { post: Post; viewerId: string | null; commentsOpen?: boolean; onDeleted?: () => void };
 
@@ -67,7 +68,7 @@ function PostHeader({ post, isAuthor, canReport, onEdit, onDelete }: HeaderProps
         <p className="truncate text-sm text-gray-500">
           @{post.author.username} ·{" "}
           <Link to={`/posts/${post.id}`} className="hover:underline">
-            <time dateTime={post.createdAt}>{formatRelative(post.createdAt)}</time>
+            <RelativeTime value={post.createdAt} />
           </Link>
           {post.editedAt && <span title={`Editado ${formatRelative(post.editedAt)}`}> · editado</span>}
         </p>

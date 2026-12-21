@@ -1,7 +1,8 @@
 import { Link, useSearchParams } from "react-router";
-import { useSession } from "../auth";
+import { SignInLink, useSession } from "../auth";
 import { WhoToFollow } from "../network";
 import { ProfileCompletenessCard } from "../profile";
+import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Composer } from "./components/Composer";
 import { NewPostsBanner } from "./components/NewPostsBanner";
 import { PostList } from "./components/PostList";
@@ -14,6 +15,7 @@ const tabs = [
 ] as const;
 
 export function FeedPage() {
+  usePageTitle("Feed");
   const session = useSession();
   const [params, setParams] = useSearchParams();
   const signedIn = session.status === "authenticated";
@@ -24,6 +26,7 @@ export function FeedPage() {
   return (
     <main className="mx-auto grid w-[94%] max-w-5xl gap-8 py-6 lg:grid-cols-[1fr_300px]">
       <div className="flex min-w-0 flex-col gap-4">
+        <h1 className="sr-only">Feed</h1>
         {signedIn && <Composer user={session.user} />}
         {signedIn && (
           <div role="tablist" aria-label="Feeds" className="flex gap-2 border-b border-gray-200">
@@ -71,7 +74,7 @@ function SignInCard() {
     <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
       <p className="font-semibold">Faça parte da Wint</p>
       <p className="mt-1 text-sm text-gray-600">Entre para publicar, curtir, comentar e seguir pessoas.</p>
-      <Link to="/login" className="mt-4 block rounded-lg bg-brand-700 px-4 py-2 text-center font-medium text-white">Entrar</Link>
+      <SignInLink className="mt-4 block text-center" />
     </div>
   );
 }

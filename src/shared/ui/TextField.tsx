@@ -8,6 +8,7 @@ const tones = {
   light: "border border-gray-300 bg-white text-gray-900",
   dark: "border border-transparent bg-ink-700 text-white",
 };
+const errorTones = { light: "text-red-600", dark: "text-red-400" };
 
 export function TextField(props: InputProps | AreaProps) {
   const { label, error, tone = "light", multiline, ...rest } = props;
@@ -27,7 +28,7 @@ export function TextField(props: InputProps | AreaProps) {
         <input className={className} {...a11y} {...(rest as InputHTMLAttributes<HTMLInputElement>)} />
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-red-500">
+        <p id={errorId} role="alert" className={`text-sm ${errorTones[tone]}`}>
           {error}
         </p>
       )}

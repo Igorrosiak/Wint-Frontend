@@ -43,7 +43,7 @@ export function WorksSection({ userId, isOwner }: SectionProps) {
     : undefined;
 
   return (
-    <Section id="works" eyebrow="Works" title="Experiências" tinted
+    <Section id="works" eyebrow="Carreira" title="Experiências" tinted
       action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} />
       <div className="grid gap-10 lg:grid-cols-2">

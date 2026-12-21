@@ -2,9 +2,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
+import { toastStore } from "../../shared/ui/toast";
 import { ada, grace } from "../../test/fixtures";
 import { renderRoute } from "../../test/render";
-import { API, server } from "../../test/server";
+import { API, problem, server } from "../../test/server";
 
 const section = (name: string) => screen.getByRole("region", { name });
 
@@ -59,6 +60,18 @@ describe("ProfilePage", () => {
     await userEvent.click(await within(skills).findByRole("button", { name: "Excluir" }));
 
     await waitFor(() => expect(deleted).toBe(true));
+  });
+
+  it("says so when an item could not be deleted", async () => {
+    server.use(http.delete(`${API}/skills/:id`, () => problem(503, "Unavailable")));
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderRoute("/profile/ada", ada);
+
+    const skills = await screen.findByRole("region", { name: "Habilidades" });
+    await userEvent.click(await within(skills).findByRole("button", { name: "Excluir" }));
+
+    await waitFor(() => expect(toastStore.getSnapshot()).toContainEqual(expect.objectContaining({ tone: "error" })));
+    expect(within(skills).getByText("Java")).toBeInTheDocument();
   });
 
   it("validates work dates before submitting", async () => {

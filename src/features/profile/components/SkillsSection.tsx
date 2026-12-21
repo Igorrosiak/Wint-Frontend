@@ -27,7 +27,7 @@ export function SkillsSection({ userId, isOwner }: SectionProps) {
   const dialog = useDialog();
 
   return (
-    <Section id="skills" eyebrow="Skills" title="Habilidades" action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
+    <Section id="skills" eyebrow="Tecnologias" title="Habilidades" action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} />
       <OwnedList
         items={data}

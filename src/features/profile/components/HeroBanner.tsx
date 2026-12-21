@@ -14,8 +14,8 @@ import { useDialog } from "./useDialog";
 type HeroBannerProps = { profile: UserProfile; isOwner: boolean; signedIn: boolean };
 
 const sections = [
-  ["#posts", "Posts"], ["#skills", "Skills"], ["#portfolio", "Portfolio"], ["#works", "Experiências"],
-  ["#github", "GitHub"], ["#blog", "Blog"], ["#recommendations", "Recomendações"],
+  ["#posts", "Posts"], ["#skills", "Habilidades"], ["#portfolio", "Projetos"], ["#works", "Experiências"],
+  ["#github", "GitHub"], ["#blog", "Artigos"], ["#recommendations", "Recomendações"],
 ] as const;
 
 export function HeroBanner({ profile, isOwner, signedIn }: HeroBannerProps) {
