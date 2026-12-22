@@ -12,8 +12,8 @@ export function WhoToFollow() {
     return null;
   }
   return (
-    <section aria-labelledby="who-to-follow" className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-      <h2 id="who-to-follow" className="mb-3 font-semibold">Quem seguir</h2>
+    <section aria-labelledby="who-to-follow" className="px-1 sm:px-6">
+      <h2 id="who-to-follow" className="mb-4 text-xl font-extrabold tracking-tight">Quem seguir</h2>
       <ul className="flex flex-col gap-3">
         {people.map((person) => <Suggestion key={person.id} person={person} />)}
       </ul>
@@ -32,11 +32,11 @@ function Suggestion({ person }: { person: UserSummary }) {
     <li className="flex items-center gap-3">
       <Avatar name={person.name} url={person.avatarUrl} />
       <Link to={`/profile/${person.username}`} className="min-w-0 flex-1 leading-tight">
-        <span className="block truncate font-medium hover:underline">{person.name}</span>
-        <span className="block truncate text-sm text-gray-500">@{person.username}</span>
+        <span className="block truncate font-semibold hover:underline">{person.name}</span>
+        <span className="block truncate text-sm text-gray-600">@{person.username}</span>
       </Link>
       <button type="button" aria-pressed={followed} onClick={toggle} aria-label={`${followed ? "Deixar de seguir" : "Seguir"} ${person.name}`}
-        className={`rounded-full px-3 py-1 text-sm font-medium ${followed ? "border border-gray-300 text-gray-700" : "bg-brand-700 text-white hover:bg-brand-900"}`}>
+        className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${followed ? "border border-gray-300 bg-white text-gray-800" : "bg-brand-900 text-white hover:bg-brand-700"}`}>
         {followed ? "Seguindo" : "Seguir"}
       </button>
     </li>

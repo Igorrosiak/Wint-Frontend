@@ -19,10 +19,10 @@ export function FollowButton({ userId, name }: FollowButtonProps) {
       onClick={() => follow.mutate(!following)}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className={`min-w-28 rounded-full px-4 py-2 font-medium transition disabled:opacity-60 ${
+      className={`min-h-11 min-w-28 rounded-full px-5 font-semibold transition disabled:opacity-60 ${
         following
           ? "border border-gray-300 bg-white text-gray-800 hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-          : "bg-brand-700 text-white hover:bg-brand-900"
+          : "bg-brand-900 text-white hover:bg-brand-700"
       }`}
     >
       {following ? (hover ? "Deixar de seguir" : "Seguindo") : "Seguir"}
