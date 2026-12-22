@@ -34,6 +34,16 @@ Web app for **Wint**, a social network where tech professionals publish their po
   </tr>
 </table>
 
+### Before and after
+
+The same screens in the 2023 version (commit [`c868f4a`](../../tree/c868f4a), with the 2023 API) and today, with the same demo profile. The 2023 sign-in never finished a session, and the profile showed sample data written into the components, so what you see on the left is what that version could show.
+
+![Sign-in, 2023 and 2026](docs/screenshots/antes-depois-entrar.png)
+
+![Profile, 2023 and 2026](docs/screenshots/antes-depois-perfil.png)
+
+![Sign-in and profile on a phone, 2023 and 2026](docs/screenshots/antes-depois-celular.png)
+
 ## How it is built
 
 - **Contract first**: types generated from the API's OpenAPI spec; CI fails if they drift ([ADR-0001](docs/adr/0001-contract-first-api-client.md))

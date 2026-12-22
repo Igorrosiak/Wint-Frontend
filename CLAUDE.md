@@ -29,6 +29,7 @@ A change is done when `npm run verify` passes. If it touches a journey in `e2e/`
 - User text is rendered as React nodes (`RichText`), and user images go through `safeImageSrc`. No `dangerouslySetInnerHTML`.
 - The access token stays in memory: nothing about the session goes to `localStorage`.
 - Every page must work on a 360 px wide screen and with the keyboard alone.
+- Pages are built from `shared/ui/Page` (`Band`, `Columns`, `Sheet`) and buttons from `buttonClass`: no page sets its own width, colours or radius.
 
 ## Limits
 
