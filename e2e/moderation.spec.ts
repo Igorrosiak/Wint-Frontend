@@ -13,7 +13,9 @@ test("a reported post is removed by a moderator", async ({ page, browser, reques
 
   const brunoPage = await openAs(browser, bruno);
   await brunoPage.goto(`/profile/${ana.username}`);
-  await brunoPage.getByRole("article").filter({ hasText: content }).getByRole("button", { name: "Denunciar post" }).click();
+  const post = brunoPage.getByRole("article").filter({ hasText: content });
+  await post.getByRole("button", { name: "Mais opções do post" }).click();
+  await post.getByRole("button", { name: "Denunciar post" }).click();
   await brunoPage.getByLabel("Spam ou golpe").check();
   await brunoPage.getByRole("dialog").getByRole("button", { name: "Denunciar" }).click();
   await expect(brunoPage.getByText(/Denúncia enviada/)).toBeVisible();
@@ -49,6 +51,7 @@ test("a block hides each person's posts from the other", async ({ page, browser,
   await expect(brunoPage.getByText(content)).toBeVisible();
   await brunoPage.goto(`/profile/${ana.username}`);
   brunoPage.once("dialog", (dialog) => void dialog.accept());
+  await brunoPage.getByRole("button", { name: "Mais opções do perfil" }).click();
   await brunoPage.getByRole("button", { name: "Bloquear" }).click();
   await expect(brunoPage.getByText(`Você bloqueou @${ana.username}`)).toBeVisible();
 

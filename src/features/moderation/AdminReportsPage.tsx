@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { Report } from "../../shared/api/types";
 import { Button } from "../../shared/ui/Button";
+import { Sheet } from "../../shared/ui/Page";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { reasonLabel, useDecide, useReportQueue } from "./api";
 import { AdminArea } from "./components/AdminArea";
@@ -15,24 +16,27 @@ const targetLabels = { POST: "Post", COMMENT: "Comentário", USER: "Perfil" } as
 function ReportCard({ report }: { report: Report }) {
   return (
     <article aria-label={`Denúncia de ${targetLabels[report.targetType].toLowerCase()}`}
-      className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-gray-500">
-        <span className="rounded bg-red-50 px-2 py-0.5 font-semibold text-red-700">{reasonLabel(report.reason)}</span>
-        <span>{targetLabels[report.targetType]}</span>
-        {report.targetOwner && (
-          <span>de <Link to={`/profile/${report.targetOwner.username}`} className="font-medium text-gray-800 hover:underline">
-            @{report.targetOwner.username}</Link></span>
-        )}
+      className="flex flex-col gap-4 rounded-[20px] bg-white px-5 py-6 sm:px-8 sm:py-7">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
+        <span className="rounded-lg bg-red-50 px-2.5 py-1 font-bold text-red-700">{reasonLabel(report.reason)}</span>
+        <span>
+          {targetLabels[report.targetType]}
+          {report.targetOwner && <> de <Link to={`/profile/${report.targetOwner.username}`} className="font-semibold text-gray-900 hover:underline">
+            @{report.targetOwner.username}</Link></>}
+        </span>
         <span className="ml-auto">
           {report.openReportsOnTarget > 1 ? `${report.openReportsOnTarget} denúncias · ` : ""}
           <RelativeTime value={report.createdAt} />
         </span>
       </header>
-      {report.hidden && (
-        <p className="mt-3 text-sm font-medium text-amber-800">Oculto automaticamente até a sua decisão.</p>
+      <blockquote className="rounded-2xl bg-gray-50 px-5 py-4 text-[1.0625rem] leading-relaxed whitespace-pre-line">{report.snapshot}</blockquote>
+      {report.details && (
+        <p className="text-sm"><strong className="font-bold">@{report.reporter?.username ?? "conta excluída"}:</strong>{" "}
+          <span className="text-gray-600">“{report.details}”</span></p>
       )}
-      <blockquote className="mt-3 border-l-4 border-gray-200 pl-3 whitespace-pre-line text-gray-900">{report.snapshot}</blockquote>
-      {report.details && <p className="mt-2 text-sm text-gray-600">“{report.details}”</p>}
+      {report.hidden && (
+        <p className="text-sm font-semibold text-amber-800">Oculto automaticamente até a sua decisão.</p>
+      )}
       <Verdicts report={report} />
     </article>
   );
@@ -44,8 +48,8 @@ function Verdicts({ report }: { report: Report }) {
   const busy = decide.isPending;
   return (
     <>
-      <footer className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="mr-auto text-gray-500 max-sm:w-full">Denunciado por @{report.reporter?.username ?? "conta excluída"}</span>
+      <footer className="flex flex-wrap items-center gap-2.5">
+        {!report.details && <span className="mr-auto text-sm text-gray-600 max-sm:w-full">Denunciado por @{report.reporter?.username ?? "conta excluída"}</span>}
         <Button variant="secondary" disabled={busy}
           onClick={() => decide.mutate({ id: report.id, verdict: "DISMISS" })}>Manter</Button>
         {report.targetType !== "USER" && (
@@ -53,7 +57,7 @@ function Verdicts({ report }: { report: Report }) {
             Remover {targetLabels[report.targetType].toLowerCase()}
           </Button>
         )}
-        {report.targetOwner && <Button variant="danger" disabled={busy} onClick={() => setSuspending(true)}>Suspender conta</Button>}
+        {report.targetOwner && <Button disabled={busy} onClick={() => setSuspending(true)}>Suspender conta</Button>}
       </footer>
       {suspending && report.targetOwner && (
         <SuspendDialog report={report} username={report.targetOwner.username} onClose={() => setSuspending(false)} />
@@ -67,9 +71,11 @@ function Queue() {
   const reports = itemsOf(queue.data);
   return (
     <>
-      <StatusMessage loading={queue.isPending} error={queue.error}
-        empty={queue.isSuccess && reports.length === 0} emptyText="Nenhuma denúncia aberta. Tudo em ordem!" />
-      <div className="flex flex-col gap-4">
+      {(queue.isPending || queue.isError || reports.length === 0) && (
+        <Sheet><StatusMessage loading={queue.isPending} error={queue.error}
+          empty={queue.isSuccess && reports.length === 0} emptyText="Nenhuma denúncia aberta. Tudo em ordem!" /></Sheet>
+      )}
+      <div className="flex flex-col gap-5">
         {reports.map((report) => <ReportCard key={report.id} report={report} />)}
       </div>
       <LoadMoreButton query={queue} />
