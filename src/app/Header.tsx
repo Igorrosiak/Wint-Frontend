@@ -6,10 +6,12 @@ import { NotificationBell } from "../features/notifications";
 import { UserSearch } from "../features/search";
 import { errorMessage } from "../shared/api/problem";
 import { Avatar } from "../shared/ui/Avatar";
-import { Button } from "../shared/ui/Button";
 import { Logo } from "../shared/ui/Logo";
+import { navItemClass } from "../shared/ui/styles";
+import { Container } from "../shared/ui/Page";
 import { toastStore } from "../shared/ui/toast";
 
+/** Transparent: it sits on the dark band each page starts with. */
 export function Header() {
   const session = useSession();
   const navigate = useNavigate();
@@ -24,33 +26,43 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-gray-100 bg-white/90 backdrop-blur">
-      <nav aria-label="Principal" className="mx-auto flex h-16 w-[94%] max-w-6xl items-center gap-2 sm:gap-4">
-        <Link to="/feed" aria-label="Início" className="shrink-0"><Logo className="h-9 w-9 object-cover object-left sm:w-auto" /></Link>
-        <UserSearch />
-        {/* On small screens the logo, which leads to the same place, is enough. */}
-        <NavLink to="/feed" className={({ isActive }) =>
-          `ml-auto flex items-center gap-2 rounded-lg px-3 py-2 font-medium max-sm:hidden ${isActive ? "text-brand-700" : "text-gray-600 hover:text-gray-900"}`}>
-          <FaHome aria-hidden="true" /> Feed
-        </NavLink>
-        {session.status === "authenticated" ? (
-          <div className="flex items-center gap-1 max-sm:ml-auto sm:gap-2">
-            {session.user.role === "ADMIN" && (
-              <NavLink to="/admin/reports" title="Moderação" className="rounded-lg p-2 font-medium text-gray-600 hover:text-gray-900 sm:px-3">
-                <FaShieldAlt aria-hidden="true" className="text-lg sm:hidden" /><span className="sr-only sm:not-sr-only">Moderação</span>
-              </NavLink>
-            )}
-            <MessagesLink me={session.user.id} />
-            <NotificationBell />
-            <Link to={`/profile/${session.user.username}`} aria-label="Meu perfil" title="Meu perfil">
-              <Avatar name={session.user.name} url={session.user.avatarUrl} size="sm" />
-            </Link>
-            <Button variant="ghost" className="max-sm:px-2" onClick={() => void signOut()}>Sair</Button>
+    <header className="relative z-20 h-(--header-h) text-white">
+      <Container className="h-full">
+        <nav aria-label="Principal" className="flex h-full flex-wrap items-center gap-x-1 gap-y-2 py-3 sm:flex-nowrap sm:gap-2 md:gap-4">
+          <Link to="/feed" aria-label="Início" className="mr-1 shrink-0 md:mr-4">
+            <Logo light className="h-9 w-9 object-cover object-left md:h-11 md:w-auto" />
+          </Link>
+          <NavLink to="/feed" className={({ isActive }) => `${navItemClass(isActive)} max-md:hidden`}>
+            <FaHome aria-hidden="true" className="md:hidden" /> Feed
+          </NavLink>
+          {session.status === "authenticated" && (
+            <>
+              <MessagesLink me={session.user.id} />
+              <NotificationBell />
+              {session.user.role === "ADMIN" && (
+                <NavLink to="/admin/reports" title="Moderação" className={({ isActive }) => navItemClass(isActive)}>
+                  <FaShieldAlt aria-hidden="true" className="md:hidden" /><span className="max-md:sr-only">Moderação</span>
+                </NavLink>
+              )}
+            </>
+          )}
+          <div className="order-last w-full sm:order-none sm:ml-auto sm:w-64">
+            <UserSearch />
           </div>
-        ) : (
-          <SignInLink className="max-sm:ml-auto" />
-        )}
-      </nav>
+          {session.status === "authenticated" ? (
+            <div className="flex items-center gap-1 max-sm:ml-auto sm:gap-2">
+              <Link to={`/profile/${session.user.username}`} aria-label="Meu perfil" title="Meu perfil"
+                className="rounded-full ring-2 ring-lilac/70 hover:ring-lilac">
+                <Avatar name={session.user.name} url={session.user.avatarUrl} size="md" />
+              </Link>
+              <button type="button" onClick={() => void signOut()}
+                className="min-h-11 rounded-full px-3 font-semibold text-soft hover:text-white">Sair</button>
+            </div>
+          ) : (
+            <SignInLink className="max-sm:ml-auto" />
+          )}
+        </nav>
+      </Container>
     </header>
   );
 }
