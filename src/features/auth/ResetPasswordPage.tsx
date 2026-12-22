@@ -14,7 +14,7 @@ function InvalidLink() {
   return (
     <AuthLayout title="Link inválido" subtitle="Este link de redefinição não está completo.">
       <p className="text-center">
-        <Link to="/forgot-password" className="font-semibold">Pedir um novo link</Link>
+        <Link to="/forgot-password" className="font-bold text-brand-500 underline">Pedir um novo link</Link>
       </p>
     </AuthLayout>
   );
@@ -42,8 +42,8 @@ export function ResetPasswordPage() {
   if (done) {
     return (
       <AuthLayout title="Senha alterada" subtitle="Por segurança, encerramos suas sessões abertas.">
-        <p role="status" className="text-center">
-          <Link to="/login" className="font-semibold">Entrar com a nova senha</Link>
+        <p role="status">
+          <Link to="/login" className="font-bold text-brand-500 underline">Entrar com a nova senha</Link>
         </p>
       </AuthLayout>
     );
@@ -52,16 +52,16 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout title="Crie uma nova senha" subtitle="Use ao menos 8 caracteres.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        <TextField tone="dark" label="Nova senha" type="password" autoComplete="new-password"
+        <TextField label="Nova senha" type="password" autoComplete="new-password"
           error={formState.errors.password?.message} {...register("password")} />
-        <TextField tone="dark" label="Repita a nova senha" type="password" autoComplete="new-password"
+        <TextField label="Repita a nova senha" type="password" autoComplete="new-password"
           error={formState.errors.confirmation?.message} {...register("confirmation")} />
         {formError && (
-          <p role="alert" className="text-red-400">
-            {formError} <Link to="/forgot-password" className="font-semibold underline">Pedir um novo link</Link>
+          <p role="alert" className="text-red-700">
+            {formError} <Link to="/forgot-password" className="font-bold underline">Pedir um novo link</Link>
           </p>
         )}
-        <Button type="submit" variant="primary" loading={formState.isSubmitting} className="bg-brand-500 py-3 text-lg">
+        <Button type="submit" variant="primary" loading={formState.isSubmitting} className="min-h-12 text-lg">
           Salvar nova senha
         </Button>
       </form>
