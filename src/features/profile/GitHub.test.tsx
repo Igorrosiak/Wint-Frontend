@@ -24,7 +24,7 @@ describe("GitHub on the profile", () => {
     server.use(http.get(`${API}/users/:id/github`, () => HttpResponse.json(overview)));
     renderRoute("/profile/ada");
 
-    const section = await screen.findByRole("region", { name: "No GitHub" });
+    const section = await screen.findByRole("region", { name: "GitHub" });
     expect(await within(section).findByRole("link", { name: "analytical-engine" }))
       .toHaveAttribute("href", "https://github.com/ada/analytical-engine");
     expect(within(section).getByLabelText("42 estrelas")).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe("GitHub on the profile", () => {
     renderRoute("/profile/grace");
 
     expect(await screen.findByRole("region", { name: "Posts" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "No GitHub" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "GitHub" })).not.toBeInTheDocument();
   });
 
   it("tells the owner when GitHub does not know the linked account", async () => {
@@ -71,7 +71,7 @@ describe("GitHub on the profile", () => {
     renderRoute("/profile/ada");
 
     expect(await screen.findByRole("region", { name: "Posts" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "No GitHub" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "GitHub" })).not.toBeInTheDocument();
     expect(requested).toBe(false);
   });
 });

@@ -20,19 +20,19 @@ export function RecommendationsSection({ userId, isOwner, viewerId }: SectionPro
   const canRecommend = viewerId !== null && !isOwner && !alreadyRecommended;
 
   return (
-    <Section id="recommendations" eyebrow="Quem trabalhou junto" title="Recomendações" tinted
-      action={canRecommend && <Button onClick={dialog.show}>Recomendar</Button>}>
+    <Section id="recommendations" title="Recomendações"
+      action={canRecommend && <Button variant="secondary" className="min-h-10 text-sm" onClick={dialog.show}>Recomendar</Button>}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} emptyText="Ainda sem recomendações." />
       <OwnedList
         items={data}
-        className="grid gap-6 md:grid-cols-2"
+        className="grid gap-x-10 gap-y-7 md:grid-cols-2"
         canDelete={canDelete}
         onDelete={(id) => remove.mutate(id)}
         render={(r) => (
-          <blockquote className="h-full rounded-xl bg-white p-6 shadow-sm">
-            <p className={`text-lg text-gray-700 ${canDelete(r) ? "pr-16" : ""}`}>“{r.description}”</p>
-            <footer className="mt-4 text-sm text-gray-500">
-              {r.author ? <Link to={`/profile/${r.author.username}`} className="font-semibold text-brand-700">{r.author.name}</Link> : "Usuário removido"}
+          <blockquote>
+            <p className="text-[1.0625rem] leading-relaxed">“{r.description}”</p>
+            <footer className="mt-3 text-sm text-gray-600">
+              {r.author ? <Link to={`/profile/${r.author.username}`} className="font-bold text-gray-900 hover:underline">{r.author.name}</Link> : "Usuário removido"}
               {" · "}{r.relationship}
             </footer>
           </blockquote>
