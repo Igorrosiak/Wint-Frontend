@@ -15,8 +15,8 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   if (session.status === "unknown") {
     return (
-      <div className="grid h-screen place-items-center" aria-busy="true">
-        <Logo className="h-16 animate-pulse" />
+      <div className="grid h-screen place-items-center bg-brand-900" aria-busy="true">
+        <Logo light className="h-16 animate-pulse" />
       </div>
     );
   }

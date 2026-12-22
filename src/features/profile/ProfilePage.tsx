@@ -2,13 +2,15 @@ import { useEffect } from "react";
 import { useLocation, useParams } from "react-router";
 import { ApiError } from "../../shared/api/problem";
 import { usePageTitle } from "../../shared/lib/pageTitle";
+import { Band, Columns, Overlap, PageTitle, Sheet } from "../../shared/ui/Page";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
+import { tabLinkClass } from "../../shared/ui/styles";
 import { useSession } from "../auth";
 import { BlockedNotice } from "../moderation";
 import { useProfile } from "./api";
 import { BlogsSection } from "./components/BlogsSection";
 import { GitHubSection } from "./components/GitHubSection";
-import { HeroBanner } from "./components/HeroBanner";
+import { ProfileBand, ProfileIntro } from "./components/ProfileHeader";
 import { PostsSection } from "./components/PostsSection";
 import { ProfileCompleteness } from "./components/ProfileCompleteness";
 import { PortfolioSection } from "./components/PortfolioSection";
@@ -33,16 +35,18 @@ export function ProfilePage() {
 
   if (error instanceof ApiError && error.status === 404) {
     return (
-      <main className="grid min-h-[60vh] place-items-center text-center">
-        <div>
-          <h1 className="text-4xl font-bold text-brand-700">Perfil não encontrado</h1>
-          <p className="mt-3 text-lg text-gray-600">Não existe ninguém com o username @{username}.</p>
-        </div>
+      <main>
+        <Band><PageTitle subtitle={`Não existe ninguém com o username @${username}.`}>Perfil não encontrado</PageTitle></Band>
       </main>
     );
   }
   if (!profile) {
-    return <main className="p-10"><StatusMessage loading={isPending} error={error} /></main>;
+    return (
+      <main>
+        <Band />
+        <Overlap><Sheet><StatusMessage loading={isPending} error={error} /></Sheet></Overlap>
+      </main>
+    );
   }
 
   const viewerId = session.status === "authenticated" ? session.user.id : null;
@@ -50,16 +54,30 @@ export function ProfilePage() {
 
   return (
     <main>
-      <HeroBanner profile={profile} isOwner={sectionProps.isOwner} signedIn={viewerId !== null} />
-      {sectionProps.isOwner && <ProfileCompleteness profile={profile} />}
-      {!sectionProps.isOwner && viewerId && <BlockedNotice userId={profile.id} username={profile.username} />}
-      <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
-      <SkillsSection {...sectionProps} />
-      <PortfolioSection {...sectionProps} />
-      <GitHubSection userId={profile.id} githubLink={profile.links.github} isOwner={sectionProps.isOwner} />
-      <WorksSection {...sectionProps} />
-      <BlogsSection {...sectionProps} />
-      <RecommendationsSection {...sectionProps} />
+      <ProfileBand profile={profile} isOwner={sectionProps.isOwner} />
+      <Overlap>
+        <Columns asideLabel="Mais sobre o perfil" asideBelowBand={!sectionProps.isOwner} aside={<>
+          {sectionProps.isOwner && <ProfileCompleteness profile={profile} />}
+          <SkillsSection {...sectionProps} />
+          <GitHubSection userId={profile.id} githubLink={profile.links.github} isOwner={sectionProps.isOwner} />
+          <BlogsSection {...sectionProps} />
+        </>}>
+          <ProfileIntro profile={profile} isOwner={sectionProps.isOwner} signedIn={viewerId !== null} />
+          {!sectionProps.isOwner && viewerId && <BlockedNotice userId={profile.id} username={profile.username} />}
+          <nav aria-label="Seções do perfil" className="flex gap-7 overflow-x-auto px-5 sm:px-8">
+            {sections.map(([href, label]) => <a key={href} href={href} className={`${tabLinkClass(false)} shrink-0`}>{label}</a>)}
+          </nav>
+          <PortfolioSection {...sectionProps} />
+          <WorksSection {...sectionProps} />
+          <RecommendationsSection {...sectionProps} />
+          <PostsSection userId={profile.id} name={profile.name} viewerId={viewerId} />
+        </Columns>
+      </Overlap>
     </main>
   );
 }
+
+const sections = [
+  ["#portfolio", "Projetos"], ["#works", "Experiências"], ["#recommendations", "Recomendações"], ["#posts", "Posts"],
+  ["#skills", "Habilidades"], ["#blog", "Artigos"],
+] as const;

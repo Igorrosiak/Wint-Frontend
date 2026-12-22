@@ -16,7 +16,7 @@ export function EmailVerificationBanner() {
 
   return (
     <div role="region" aria-label="Confirmação de e-mail"
-      className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+      className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 relative z-30">
       <span>
         Confirme seu e-mail (<strong>{session.user.email}</strong>) pelo link que enviamos para publicar e comentar.
       </span>

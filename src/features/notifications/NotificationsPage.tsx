@@ -1,5 +1,10 @@
 import { useEffect } from "react";
+import { FaAt, FaBell, FaComment, FaHeart, FaUserPlus } from "react-icons/fa";
 import { Link } from "react-router";
+import { useSession } from "../auth";
+import { WhoToFollow } from "../network";
+import { ProfileCompletenessCard } from "../profile";
+import { Band, Columns, Overlap, PageTitle, Sheet } from "../../shared/ui/Page";
 import type { Notification } from "../../shared/api/types";
 import { usePageTitle } from "../../shared/lib/pageTitle";
 import { useInfiniteScroll } from "../../shared/lib/useInfiniteScroll";
@@ -11,12 +16,16 @@ import { itemsOf } from "../../shared/api/paging";
 import { RelativeTime } from "../../shared/ui/RelativeTime";
 import { LoadMoreButton } from "../../shared/ui/LoadMoreButton";
 
+const icons = { POST_LIKED: FaHeart, POST_COMMENTED: FaComment, MENTIONED: FaAt, USER_FOLLOWED: FaUserPlus } as const;
+
 export function NotificationsPage() {
   usePageTitle("Notificações");
+  const session = useSession();
   const inbox = useInbox();
   const unread = useUnreadCount(true).data ?? 0;
   const markAllRead = useMarkAllRead();
   const items = itemsOf(inbox.data);
+  const fresh = items.filter((notification) => !notification.read).length;
   const sentinel = useInfiniteScroll({
     hasMore: inbox.hasNextPage, loading: inbox.isFetchingNextPage, onLoadMore: () => void inbox.fetchNextPage(),
   });
@@ -28,34 +37,55 @@ export function NotificationsPage() {
   }, [inbox.isSuccess, unread, isPending, mutate]);
 
   return (
-    <main className="mx-auto w-[94%] max-w-2xl py-6">
-      <h1 className="mb-4 text-2xl font-bold">Notificações</h1>
-      <StatusMessage loading={inbox.isPending} error={inbox.error} empty={inbox.isSuccess && items.length === 0}
-        emptyText="Nada por aqui ainda. Quando alguém curtir, comentar ou seguir você, aparece aqui." />
-      <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-100 bg-white">
-        {items.map((notification) => <NotificationItem key={notification.id} notification={notification} />)}
-      </ul>
-      <div ref={sentinel} />
-      <LoadMoreButton query={inbox} />
+    <main>
+      <Band>
+        <PageTitle subtitle={fresh > 0 ? `${fresh} ${fresh === 1 ? "nova" : "novas"} desde a sua última visita.` : undefined}>
+          Notificações
+        </PageTitle>
+      </Band>
+      <Overlap>
+        <Columns hideAsideWhenNarrow aside={session.status === "authenticated" && <>
+          <ProfileCompletenessCard user={session.user} />
+          <WhoToFollow />
+        </>}>
+          <Sheet label="Suas notificações">
+            <StatusMessage loading={inbox.isPending} error={inbox.error} empty={inbox.isSuccess && items.length === 0}
+              emptyText="Nada por aqui ainda. Quando alguém curtir, comentar ou seguir você, aparece aqui." />
+            <ul className="flex flex-col">
+              {items.map((notification) => <NotificationItem key={notification.id} notification={notification} />)}
+            </ul>
+            <div ref={sentinel} />
+            <LoadMoreButton query={inbox} />
+          </Sheet>
+        </Columns>
+      </Overlap>
     </main>
   );
 }
 
 function NotificationItem({ notification }: { notification: Notification }) {
   const { action, href } = describe(notification);
+  const Icon = icons[notification.type as keyof typeof icons] ?? FaBell;
   return (
-    <li>
-      <Link to={href} className={`flex gap-3 p-4 hover:bg-gray-50 ${notification.read ? "" : "bg-brand-50/60"}`}>
-        <Avatar name={notification.actor.name} url={notification.actor.avatarUrl} />
-        <div className="min-w-0 flex-1">
+    <li className="border-t border-gray-200 first:border-t-0">
+      <Link to={href} className="-mx-3 my-1 flex gap-4 rounded-2xl px-3 py-3 hover:bg-gray-50">
+        <span className="relative shrink-0">
+          <Avatar name={notification.actor.name} url={notification.actor.avatarUrl} size="md" />
+          <span aria-hidden="true" className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border-2 border-white bg-brand-500 text-[0.5625rem] text-white">
+            <Icon />
+          </span>
+        </span>
+        <div className="min-w-0 flex-1 leading-snug">
           <p>
-            <strong>{notification.actor.name}</strong> {action}
+            <strong className="font-bold">{notification.actor.name}</strong> {action}
             {!notification.read && <span className="sr-only"> (nova)</span>}
           </p>
-          {notification.excerpt && <p className="truncate text-sm text-gray-500">“{notification.excerpt}”</p>}
-          <RelativeTime value={notification.createdAt} className="text-xs text-gray-500" />
+          {notification.excerpt && <p className="mt-0.5 truncate text-gray-600">“{notification.excerpt}”</p>}
         </div>
-        {!notification.read && <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-brand-700" />}
+        <span className="flex shrink-0 items-start gap-2.5 pt-0.5">
+          <RelativeTime value={notification.createdAt} className="text-sm text-gray-600" />
+          {!notification.read && <span aria-hidden="true" className="mt-1.5 size-2 rounded-full bg-brand-500" />}
+        </span>
       </Link>
     </li>
   );

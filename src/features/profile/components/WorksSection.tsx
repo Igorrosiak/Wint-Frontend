@@ -1,9 +1,6 @@
-import { useState } from "react";
-import { MdOutlineKeyboardArrowRight } from "react-icons/md";
 import type { Work } from "../../../shared/api/types";
 import { formatPeriod } from "../../../shared/lib/format";
-import { Button } from "../../../shared/ui/Button";
-import { Section } from "../../../shared/ui/Section";
+import { AddButton, Section } from "../../../shared/ui/Section";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
 import { works } from "../api";
 import { workForm } from "../forms";
@@ -11,56 +8,49 @@ import { ResourceFormDialog } from "./ResourceFormDialog";
 import type { SectionProps } from "./SectionProps";
 import { useDialog } from "./useDialog";
 
-function WorkDetails({ work, onDelete }: { work: Work; onDelete?: (() => void) | undefined }) {
-  return (
-    <article aria-live="polite">
-      <h3 className="text-3xl font-semibold">{work.role}</h3>
-      <p className="text-gray-500">{work.localization}</p>
-      <p className="font-medium text-gray-600">{formatPeriod(work.startDate, work.endDate)}</p>
-      <ul className="my-3 flex flex-wrap gap-2">
-        {work.tags.map((tag) => (
-          <li key={tag} className="rounded-lg border-2 border-gray-300 px-2 py-1 text-xs text-gray-700">{tag}</li>
-        ))}
-      </ul>
-      <ul className="list-disc space-y-1 pl-5 text-lg text-gray-700">
-        {work.occupations.map((occupation) => <li key={occupation}>{occupation}</li>)}
-      </ul>
-      {onDelete && <Button variant="danger" className="mt-4" onClick={onDelete}>Excluir experiência</Button>}
-    </article>
-  );
-}
-
+/** Every experience, newest first as the API sends them, read like a résumé. */
 export function WorksSection({ userId, isOwner }: SectionProps) {
   const { data = [], isPending, error } = works.useList(userId);
   const create = works.useCreate(userId);
   const remove = works.useRemove(userId);
   const dialog = useDialog();
-  const [selectedId, setSelectedId] = useState<string>();
-  const selected = data.find((work) => work.id === selectedId) ?? data[0];
-
-  const deleteSelected = selected && isOwner
-    ? () => window.confirm("Excluir esta experiência?") && remove.mutate(selected.id)
-    : undefined;
+  const deleteWork = (id: string) => window.confirm("Excluir esta experiência?") && remove.mutate(id);
 
   return (
-    <Section id="works" eyebrow="Carreira" title="Experiências" tinted
-      action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
+    <Section id="works" title="Experiências" action={isOwner && <AddButton label="Adicionar" onClick={dialog.show} />}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} />
-      <div className="grid gap-10 lg:grid-cols-2">
-        <ul className="flex flex-col gap-4">
-          {data.map((work) => (
-            <li key={work.id}>
-              <button type="button" onClick={() => setSelectedId(work.id)} aria-pressed={work.id === selected?.id}
-                className={`flex h-16 w-full items-center justify-between rounded-sm bg-white px-5 text-left text-xl shadow-md ${work.id === selected?.id ? "text-brand-700" : ""}`}>
-                {work.role}
-                <MdOutlineKeyboardArrowRight size={30} aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-        {selected && <WorkDetails work={selected} onDelete={deleteSelected} />}
-      </div>
+      <ul className="flex flex-col">
+        {data.map((work) => (
+          <li key={work.id} className="group border-t border-gray-200 py-5 first:border-t-0 first:pt-0 last:pb-0">
+            <WorkDetails work={work} onDelete={isOwner ? () => deleteWork(work.id) : undefined} />
+          </li>
+        ))}
+      </ul>
       <ResourceFormDialog open={dialog.open} title="Nova experiência" {...workForm} onClose={dialog.hide} onSubmit={create.mutateAsync} />
     </Section>
+  );
+}
+
+function WorkDetails({ work, onDelete }: { work: Work; onDelete?: (() => void) | undefined }) {
+  return (
+    <article>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="text-lg font-bold">{work.role}</h3>
+        <p className="text-sm text-gray-600">{formatPeriod(work.startDate, work.endDate)}</p>
+      </div>
+      <p className="text-gray-600">{work.localization}</p>
+      {work.occupations.length > 0 && (
+        <ul className="mt-3 space-y-1">
+          {work.occupations.map((occupation) => <li key={occupation}>{occupation}</li>)}
+        </ul>
+      )}
+      {work.tags.length > 0 && <p className="mt-3 text-sm text-gray-600">{work.tags.join(", ")}</p>}
+      {onDelete && (
+        <button type="button" onClick={onDelete}
+          className="mt-2 -ml-2 min-h-8 rounded-full px-2 text-xs font-semibold text-gray-600 hover:bg-red-50 hover:text-red-700 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:group-focus-within:opacity-100">
+          Excluir experiência
+        </button>
+      )}
+    </article>
   );
 }

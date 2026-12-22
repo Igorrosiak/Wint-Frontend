@@ -38,7 +38,7 @@ export function AvatarEditor({ profile }: { profile: UserProfile }) {
   return (
     <div className="flex flex-col items-center gap-2">
       <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Trocar foto de perfil"
-        className="group relative rounded-full ring-4 ring-white focus-visible:ring-brand-500">
+        className="group relative rounded-full ring-4 ring-lilac/80 focus-visible:ring-white">
         <Avatar name={profile.name} url={profile.avatarUrl} size="xl" className={busy ? "animate-pulse opacity-50" : ""} />
         <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40 text-2xl text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
           <FaCamera aria-hidden="true" />
@@ -47,7 +47,7 @@ export function AvatarEditor({ profile }: { profile: UserProfile }) {
       <input ref={input} type="file" accept={AVATAR_TYPES.join(",")} hidden onChange={(event) => void onPick(event)} />
       {profile.avatarUrl && (
         <button type="button" disabled={busy} onClick={() => remove.mutate(undefined, { onError: (e) => toastStore.error(errorMessage(e)) })}
-          className="text-xs text-gray-500 hover:text-red-600">
+          className="text-xs text-soft hover:text-white">
           Remover foto
         </button>
       )}

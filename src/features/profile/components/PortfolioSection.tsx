@@ -1,5 +1,4 @@
-import { Button } from "../../../shared/ui/Button";
-import { Section } from "../../../shared/ui/Section";
+import { AddButton, Section } from "../../../shared/ui/Section";
 import { StatusMessage } from "../../../shared/ui/StatusMessage";
 import { portfolio } from "../api";
 import { portfolioForm } from "../forms";
@@ -15,20 +14,21 @@ export function PortfolioSection({ userId, isOwner }: SectionProps) {
   const dialog = useDialog();
 
   return (
-    <Section id="portfolio" eyebrow="Portfólio" title="Projetos" tinted
-      action={isOwner && <Button onClick={dialog.show}>Adicionar</Button>}>
+    <Section id="portfolio" title="Projetos" action={isOwner && <AddButton label="Adicionar" onClick={dialog.show} />}>
       <StatusMessage loading={isPending} error={error} empty={data.length === 0} />
       <OwnedList
         items={data}
-        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        className="flex flex-col"
+        itemClassName="border-t border-gray-200 py-4 first:border-t-0 first:pt-0 last:pb-0"
         canDelete={() => isOwner}
         onDelete={(id) => remove.mutate(id)}
         render={(item) => (
-          <figure className="overflow-hidden rounded-xl bg-white shadow-sm">
-            <img src={item.image} alt={item.name} loading="lazy" className="h-48 w-full object-cover" />
-            <figcaption className="p-4">
-              <p className="text-sm text-gray-500 uppercase">{item.tag}</p>
-              <h3 className="text-lg font-semibold">{item.name}</h3>
+          <figure className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <img src={item.image} alt={item.name} loading="lazy"
+              className="aspect-[16/9] w-full shrink-0 rounded-xl bg-gray-50 object-cover sm:w-44" />
+            <figcaption className="min-w-0 flex-1">
+              <h3 className="text-lg font-bold">{item.name}</h3>
+              <p className="text-gray-600">{item.tag}</p>
             </figcaption>
           </figure>
         )}

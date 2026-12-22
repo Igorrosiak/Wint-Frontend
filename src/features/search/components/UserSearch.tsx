@@ -37,22 +37,22 @@ export function UserSearch() {
   };
 
   return (
-    <div className="relative w-full max-w-xs">
-      <FaSearch aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-500" />
+    <div className="relative w-full">
+      <FaSearch aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-soft" />
       <input type="search" role="combobox" aria-label="Buscar pessoas" placeholder="Buscar pessoas"
         aria-expanded={visible} aria-controls={listId} aria-autocomplete="list"
         aria-activedescendant={visible ? `${listId}-${active}` : undefined}
         value={text} onKeyDown={onKeyDown} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
         onChange={(event) => { setText(event.target.value); setActive(0); setOpen(true); }}
-        className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pr-4 pl-9 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-brand-500" />
+        className="h-11 w-full rounded-full border border-white/15 bg-white/10 pr-4 pl-10 text-sm text-white outline-none placeholder:text-soft focus:border-lilac focus:bg-white/15" />
       {visible && (
         <ul id={listId} role="listbox" aria-label="Pessoas encontradas"
-          className="absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
+          className="absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-2xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-lg">
           {people.map((person, index) => (
             <li key={person.id} id={`${listId}-${index}`} role="option" aria-selected={index === active}
               onMouseDown={(event) => event.preventDefault()} onClick={() => go(person.username)}
               onMouseEnter={() => setActive(index)}
-              className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${index === active ? "bg-brand-50" : ""}`}>
+              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 ${index === active ? "bg-brand-50" : ""}`}>
               <Avatar name={person.name} url={person.avatarUrl} size="sm" />
               <span className="min-w-0 leading-tight">
                 <span className="block truncate text-sm font-medium">{person.name}</span>

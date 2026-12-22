@@ -26,7 +26,7 @@ describe("app routes", () => {
 
   it("shows a 404 page for unknown routes", async () => {
     renderRoute("/does/not/exist");
-    expect(await screen.findByText("404")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Esta página não existe." })).toBeInTheDocument();
   });
 
   it("signs out from the header", async () => {

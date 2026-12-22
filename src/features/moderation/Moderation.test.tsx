@@ -26,9 +26,16 @@ describe("reporting", () => {
     }));
     renderRoute("/feed?tab=explore", ada);
 
-    const [button, ...others] = await screen.findAllByRole("button", { name: "Denunciar post" });
-    expect(others).toHaveLength(0);
-    await userEvent.click(button as HTMLElement);
+    // Every post has a menu; only someone else's offers to report it.
+    const reportable: HTMLElement[] = [];
+    for (const menu of await screen.findAllByRole("button", { name: "Mais opções do post" })) {
+      await userEvent.click(menu);
+      if (screen.queryByRole("button", { name: "Denunciar post" })) reportable.push(menu);
+      await userEvent.keyboard("{Escape}");
+    }
+    expect(reportable).toHaveLength(1);
+    await userEvent.click(reportable[0] as HTMLElement);
+    await userEvent.click(screen.getByRole("button", { name: "Denunciar post" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Denunciar" })).toBeDisabled();
     await userEvent.click(within(dialog).getByLabelText("Spam ou golpe"));
@@ -53,6 +60,7 @@ describe("blocking", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     renderRoute("/profile/grace", ada);
 
+    await userEvent.click(await screen.findByRole("button", { name: "Mais opções do perfil" }));
     await userEvent.click(await screen.findByRole("button", { name: "Bloquear" }));
 
     expect(await screen.findByRole("button", { name: "Desbloquear" })).toBeInTheDocument();

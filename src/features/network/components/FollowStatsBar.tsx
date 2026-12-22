@@ -19,12 +19,12 @@ export function FollowStatsBar({ userId }: { userId: string }) {
     return null;
   }
   return (
-    <div className="flex gap-4 text-sm">
-      <button type="button" onClick={() => setOpen("followers")} className="hover:underline">
-        <strong className="tabular-nums">{formatCount(stats.data.followers)}</strong> seguidores
+    <div className="flex gap-5">
+      <button type="button" onClick={() => setOpen("followers")} className="min-h-11 hover:text-white hover:underline">
+        <strong className="font-bold text-white tabular-nums">{formatCount(stats.data.followers)}</strong> seguidores
       </button>
-      <button type="button" onClick={() => setOpen("following")} className="hover:underline">
-        <strong className="tabular-nums">{formatCount(stats.data.following)}</strong> seguindo
+      <button type="button" onClick={() => setOpen("following")} className="min-h-11 hover:text-white hover:underline">
+        <strong className="font-bold text-white tabular-nums">{formatCount(stats.data.following)}</strong> seguindo
       </button>
       <Modal open={open !== null} title={open ? titles[open] : ""} onClose={() => setOpen(null)}>
         {open && <UserList userId={userId} kind={open} onNavigate={() => setOpen(null)} />}

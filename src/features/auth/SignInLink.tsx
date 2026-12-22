@@ -5,7 +5,7 @@ export function SignInLink({ className = "" }: { className?: string }) {
   const { pathname, search, hash } = useLocation();
   return (
     <Link to="/login" state={{ from: pathname + search + hash }}
-      className={`rounded-lg bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-900 ${className}`}>
+      className={`inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-brand-900 hover:bg-brand-50 ${className}`}>
       Entrar
     </Link>
   );

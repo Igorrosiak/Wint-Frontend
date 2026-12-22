@@ -52,15 +52,15 @@ export function PostEditor(props: PostEditorProps) {
         onValueChange={setContent}
         onKeyDown={onKeyDown}
         rows={Math.min(8, Math.max(2, content.split("\n").length))}
-        className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"
+        className="w-full resize-none rounded-2xl border border-gray-300 px-4 py-3 outline-none placeholder:text-gray-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
       />
-      {error ? <p role="alert" className="text-sm text-red-600">{errorMessage(error)}</p> : null}
+      {error ? <p role="alert" className="text-sm text-red-700">{errorMessage(error)}</p> : null}
       <div className="flex items-center justify-end gap-3">
-        <span className={`text-xs tabular-nums ${remaining < 0 ? "text-red-600" : "text-gray-500"}`} aria-live="polite">
+        <span className={`text-xs tabular-nums ${remaining < 0 ? "text-red-700" : "text-gray-600"}`} aria-live="polite">
           {remaining < 200 ? `${remaining} caracteres restantes` : ""}
         </span>
         {onCancel && <Button variant="ghost" onClick={onCancel}>Cancelar</Button>}
-        <Button type="submit" disabled={!canSubmit}>{pending ? "Enviando..." : submitLabel}</Button>
+        <Button type="submit" variant="accent" disabled={!canSubmit}>{pending ? "Enviando..." : submitLabel}</Button>
       </div>
     </form>
   );

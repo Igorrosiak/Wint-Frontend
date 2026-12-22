@@ -27,17 +27,17 @@ export function VerifyEmailPage() {
   if (verify.isSuccess) {
     return (
       <AuthLayout title="E-mail confirmado!" subtitle="Agora você já pode publicar e comentar.">
-        <p role="status" className="text-center"><Link to={next.to} className="font-semibold">{next.label}</Link></p>
+        <p role="status"><Link to={next.to} className="font-bold text-brand-500 underline">{next.label}</Link></p>
       </AuthLayout>
     );
   }
   if (!token || verify.isError) {
     return (
       <AuthLayout title="Não foi possível confirmar" subtitle={token ? errorMessage(verify.error) : "Link incompleto."}>
-        <p role="alert" className="text-center text-gray-300">
+        <p role="alert" className="text-gray-600">
           {signedIn ? "Peça um novo link pelo aviso no topo do site." : "Entre na sua conta para pedir um novo link."}
         </p>
-        <p className="mt-4 text-center"><Link to={next.to} className="font-semibold">{next.label}</Link></p>
+        <p className="mt-4"><Link to={next.to} className="font-bold text-brand-500 underline">{next.label}</Link></p>
       </AuthLayout>
     );
   }

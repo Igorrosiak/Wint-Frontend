@@ -39,16 +39,16 @@ export function SignUpPage() {
     <AuthLayout title="Crie sua conta" subtitle="Monte seu portfólio e conecte-se a outros profissionais.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         {fields.map((field) => (
-          <TextField key={field.name} tone="dark" label={field.label} type={field.type}
+          <TextField key={field.name} label={field.label} type={field.type}
             autoComplete={field.autoComplete} error={formState.errors[field.name]?.message}
             {...register(field.name)} />
         ))}
-        {formError && <p role="alert" className="text-red-400">{formError}</p>}
-        <Button type="submit" loading={formState.isSubmitting} className="bg-brand-500 py-3 text-lg">
+        {formError && <p role="alert" className="text-red-700">{formError}</p>}
+        <Button type="submit" loading={formState.isSubmitting} className="min-h-12 text-lg">
           Criar conta
         </Button>
         <p className="text-center">
-          Já tem conta? <Link to="/login" className="font-semibold">Entrar</Link>
+          Já tem conta? <Link to="/login" className="font-bold text-brand-500 underline">Entrar</Link>
         </p>
       </form>
     </AuthLayout>

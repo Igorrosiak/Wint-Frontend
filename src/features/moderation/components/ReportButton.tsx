@@ -10,10 +10,15 @@ export function ReportButton({ target, className = "" }: { target: ReportTarget;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={titles[target.kind]}
-        className={`rounded px-2 py-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 ${className}`}>
+        className={`rounded-full px-3 font-semibold text-gray-600 hover:bg-gray-100 hover:text-gray-900 ${className}`}>
         Denunciar
       </button>
       {open && <ReportDialog target={target} title={titles[target.kind]} open onClose={() => setOpen(false)} />}
     </>
   );
+}
+
+/** The same dialog, for a "Denunciar" that lives in a menu: the caller decides when it shows. */
+export function ReportTargetDialog({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
+  return <ReportDialog target={target} title={titles[target.kind]} open onClose={onClose} />;
 }

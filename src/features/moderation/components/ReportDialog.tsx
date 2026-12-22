@@ -35,9 +35,9 @@ export function ReportDialog({ target, title, open, onClose }: Props) {
         <label className="flex flex-col gap-1">
           <span className="text-sm text-gray-600">Detalhes (opcional)</span>
           <textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={1000} rows={3}
-            className="rounded-lg border border-gray-300 p-2" />
+            className="rounded-xl border border-gray-300 p-3" />
         </label>
-        {report.error && <p role="alert" className="text-red-600">{errorMessage(report.error)}</p>}
+        {report.error && <p role="alert" className="text-red-700">{errorMessage(report.error)}</p>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="danger" disabled={!reason} loading={report.isPending}>Denunciar</Button>

@@ -28,16 +28,17 @@ export function AppLayout() {
       <a href="#content" className="sr-only z-30 rounded-lg bg-white px-4 py-2 font-medium text-brand-700 shadow-lg focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Ir para o conteúdo
       </a>
-      <Header />
+      {/* Above the header, so the band each page starts with still slides under the header alone. */}
       <EmailVerificationBanner />
+      <Header />
       <div id="content" tabIndex={-1} className="flex-1 outline-none">
-        <Suspense fallback={<p className="p-10 text-gray-500">Carregando...</p>}>
+        <Suspense fallback={<p className="relative z-20 p-10 text-soft">Carregando...</p>}>
           <Outlet />
         </Suspense>
       </div>
       <Toaster />
       <ScrollRestoration />
-      <footer className="mt-10 bg-ink-900 py-8 text-center text-gray-400">
+      <footer className="border-t border-gray-200 py-8 text-center text-sm text-gray-600">
         Wint · portfólios de quem faz tecnologia
       </footer>
     </div>

@@ -30,20 +30,20 @@ export function SignInPage() {
   return (
     <AuthLayout title="Bem-vindo(a)!" subtitle="Insira suas credenciais para conectar-se.">
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
-        {notice && <p role="status" className="rounded-lg bg-white/10 p-3">{notice}</p>}
-        <TextField tone="dark" label="Email" type="email" autoComplete="email"
+        {notice && <p role="status" className="rounded-xl bg-brand-50 p-3 text-brand-900">{notice}</p>}
+        <TextField label="Email" type="email" autoComplete="email"
           error={formState.errors.email?.message} {...register("email")} />
-        <TextField tone="dark" label="Senha" type="password" autoComplete="current-password"
+        <TextField label="Senha" type="password" autoComplete="current-password"
           error={formState.errors.password?.message} {...register("password")} />
-        <Link to="/forgot-password" className="-mt-2 self-end text-sm text-gray-300 hover:text-white">
+        <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-brand-500 hover:underline">
           Esqueceu a senha?
         </Link>
-        {formError && <p role="alert" className="text-red-400">{formError}</p>}
-        <Button type="submit" variant="primary" loading={formState.isSubmitting} className="bg-brand-500 py-3 text-lg">
+        {formError && <p role="alert" className="text-red-700">{formError}</p>}
+        <Button type="submit" variant="primary" loading={formState.isSubmitting} className="min-h-12 text-lg">
           Entrar
         </Button>
         <p className="text-center">
-          Ainda não tem conta? <Link to="/signup" className="font-semibold">Registre-se</Link>
+          Ainda não tem conta? <Link to="/signup" className="font-bold text-brand-500 underline">Registre-se</Link>
         </p>
       </form>
     </AuthLayout>

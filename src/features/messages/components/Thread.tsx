@@ -37,24 +37,27 @@ export function Thread({ conversationId, me }: { conversationId: string; me: str
 
   return (
     <section aria-label={`Conversa com ${other.name}`} className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-3 border-b border-gray-100 p-3">
-        <Link to="/messages" className="rounded-lg px-2 py-1 text-gray-500 hover:bg-gray-50 md:hidden" aria-label="Voltar às conversas">←</Link>
-        <Avatar name={other.name} url={other.avatarUrl} size="sm" />
-        <Link to={`/profile/${other.username}`} className="font-semibold hover:underline">{other.name}</Link>
+      <header className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 sm:px-6">
+        <Link to="/messages" className="grid size-10 place-items-center rounded-full text-gray-600 hover:bg-gray-100 md:hidden" aria-label="Voltar às conversas">←</Link>
+        <Avatar name={other.name} url={other.avatarUrl} />
+        <div className="min-w-0 leading-tight">
+          <Link to={`/profile/${other.username}`} className="font-bold hover:underline">{other.name}</Link>
+          <p className="truncate text-sm text-gray-600">@{other.username}</p>
+        </div>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6">
         {history.hasNextPage && (
           <button type="button" onClick={() => void history.fetchNextPage()}
-            className="mx-auto mb-3 block rounded-full px-4 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50">
+            className="mx-auto mb-3 block min-h-10 rounded-full px-4 text-sm font-semibold text-brand-500 hover:bg-brand-50">
             {history.isFetchingNextPage ? "Carregando..." : "Carregar anteriores"}
           </button>
         )}
         <StatusMessage loading={history.isPending} error={history.error} />
-        <ol className="flex flex-col gap-2" aria-label="Mensagens">
+        <ol className="mt-auto flex flex-col gap-2.5" aria-label="Mensagens">
           {messages.map((message) => <Bubble key={message.id} message={message} mine={message.senderId === me} />)}
         </ol>
-        {seen && <p className="mt-1 text-right text-xs text-gray-500">Visto</p>}
-        {typing && <p className="mt-2 text-sm text-gray-500 italic" aria-live="polite">{other.name} está digitando...</p>}
+        {seen && <p className="mt-1 text-right text-xs text-gray-600">Visto</p>}
+        {typing && <p className="mt-2 text-sm text-gray-600" aria-live="polite">{other.name} está digitando...</p>}
         <div ref={bottom} />
       </div>
       <Composer autoFocus onSend={(body) => send.mutateAsync(body)}
@@ -66,9 +69,9 @@ export function Thread({ conversationId, me }: { conversationId: string; me: str
 function Bubble({ message, mine }: { message: Message; mine: boolean }) {
   return (
     <li className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${mine ? "bg-brand-700 text-white" : "bg-gray-100 text-gray-900"}`}>
+      <div className={`max-w-[min(80%,560px)] rounded-[18px] px-4 py-2.5 leading-snug ${mine ? "rounded-br-md bg-brand-900 text-white" : "rounded-bl-md bg-gray-100 text-gray-900"}`}>
         <p className="break-words whitespace-pre-line">{message.body}</p>
-        <RelativeTime value={message.createdAt} className={`block text-right text-xs ${mine ? "text-brand-100" : "text-gray-500"}`} />
+        <RelativeTime value={message.createdAt} className={`mt-1 block text-right text-xs ${mine ? "text-soft" : "text-gray-600"}`} />
       </div>
     </li>
   );

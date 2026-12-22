@@ -1,5 +1,5 @@
-import { Button } from "../shared/ui/Button";
 import { usePageTitle } from "../shared/lib/pageTitle";
+import { FullBand } from "../shared/ui/FullBand";
 
 /**
  * A page that failed to render or to load. The usual cause is a deploy: a tab left open asks for
@@ -8,12 +8,8 @@ import { usePageTitle } from "../shared/lib/pageTitle";
 export function RouteErrorPage() {
   usePageTitle("Algo deu errado");
   return (
-    <main role="alert" className="grid min-h-[60vh] place-items-center px-6 text-center">
-      <div>
-        <h1 className="text-3xl font-bold text-brand-700">Algo deu errado</h1>
-        <p className="mt-3 mb-6 text-lg text-gray-600">Não conseguimos abrir esta página. Recarregar costuma resolver.</p>
-        <Button onClick={() => window.location.reload()}>Recarregar</Button>
-      </div>
-    </main>
+    <FullBand role="alert" title="Algo deu errado" text="Não conseguimos abrir esta página. Recarregar costuma resolver."
+      actions={<button type="button" onClick={() => window.location.reload()}
+        className="min-h-12 rounded-full bg-white px-6 font-semibold text-brand-900 hover:bg-brand-50">Recarregar</button>} />
   );
 }

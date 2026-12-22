@@ -38,7 +38,7 @@ export function SuspendDialog({ report, username, onClose }: { report: Report; u
             </label>
           ))}
         </fieldset>
-        {decide.error && <p role="alert" className="text-red-600">{errorMessage(decide.error)}</p>}
+        {decide.error && <p role="alert" className="text-red-700">{errorMessage(decide.error)}</p>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="danger" disabled={decide.isPending}>Suspender</Button>
