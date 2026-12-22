@@ -51,14 +51,14 @@ export function Composer({ onSend, onTyping, autoFocus = false }: ComposerProps)
   };
 
   return (
-    <form onSubmit={(event) => void send(event)} className="border-t border-gray-100 p-3">
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
+    <form onSubmit={(event) => void send(event)} className="px-4 pt-2 pb-4 sm:px-6 sm:pb-5">
+      {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
       <div className="flex items-end gap-2">
         <label htmlFor="message-body" className="sr-only">Mensagem</label>
-        <textarea id="message-body" value={text} rows={2} maxLength={MAX_LENGTH} autoFocus={autoFocus}
+        <textarea id="message-body" value={text} rows={1} maxLength={MAX_LENGTH} autoFocus={autoFocus}
           placeholder="Escreva uma mensagem" onChange={(event) => onChange(event.target.value)} onKeyDown={onKeyDown}
-          className="min-h-11 flex-1 resize-none rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-700 focus:outline-none" />
-        <Button type="submit" disabled={!text.trim() || sending}>{sending ? "Enviando..." : "Enviar"}</Button>
+          className="min-h-12 flex-1 resize-none rounded-3xl border border-gray-300 px-5 py-3 placeholder:text-gray-500 focus:border-brand-500 focus:outline-none" />
+        <Button type="submit" variant="accent" disabled={!text.trim() || sending} className="min-h-12">{sending ? "Enviando..." : "Enviar"}</Button>
       </div>
     </form>
   );

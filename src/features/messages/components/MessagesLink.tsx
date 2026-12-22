@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { FaEnvelope } from "react-icons/fa";
+import { badgeClass, navItemClass } from "../../../shared/ui/styles";
 import { NavLink, useLocation } from "react-router";
 import { useSocketEvent } from "../../../shared/api/socket";
 import { formatCount } from "../../../shared/lib/format";
@@ -25,11 +26,11 @@ export function MessagesLink({ me }: { me: string }) {
   const label = unread > 0 ? `Mensagens, ${unread} ${unread === 1 ? "conversa não lida" : "conversas não lidas"}` : "Mensagens";
   return (
     <NavLink to="/messages" aria-label={label} title="Mensagens"
-      className={({ isActive }) => `relative rounded-lg p-2 ${isActive ? "text-brand-700" : "text-gray-600 hover:text-gray-900"}`}>
-      <FaEnvelope aria-hidden="true" className="text-lg" />
+      className={({ isActive }) => navItemClass(isActive)}>
+      <FaEnvelope aria-hidden="true" className="text-lg md:hidden" />
+      <span aria-hidden="true" className="max-md:hidden">Mensagens</span>
       {unread > 0 && (
-        <span aria-hidden="true"
-          className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-rose-600 px-1 text-center text-xs leading-5 font-semibold text-white">
+        <span aria-hidden="true" className={`${badgeClass} max-md:absolute max-md:-top-0.5 max-md:-right-1`}>
           {unread > 99 ? "99+" : formatCount(unread)}
         </span>
       )}

@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { useSession } from "../auth";
 import { usePageTitle } from "../../shared/lib/pageTitle";
 import { Avatar } from "../../shared/ui/Avatar";
+import { Band, Overlap, PageTitle } from "../../shared/ui/Page";
 import { StatusMessage } from "../../shared/ui/StatusMessage";
 import { useConversationWith, usePerson, useStartConversation } from "./api";
 import { Composer } from "./components/Composer";
@@ -16,7 +17,7 @@ export function MessagesPage() {
     <Layout open={Boolean(conversationId)}>
       {(me) => conversationId
         ? <Thread key={conversationId} conversationId={conversationId} me={me} />
-        : <p className="m-auto p-6 text-gray-500">Escolha uma conversa.</p>}
+        : <p className="m-auto p-6 text-gray-600">Escolha uma conversa.</p>}
     </Layout>
   );
 }
@@ -33,12 +34,14 @@ function Layout({ open, children }: { open: boolean; children: (me: string) => R
   if (session.status !== "authenticated") return null;
   const me = session.user.id;
   return (
-    <main className="mx-auto w-[94%] max-w-5xl py-6">
-      <h1 className="mb-4 text-2xl font-bold">Mensagens</h1>
-      <div className="grid h-[70vh] grid-cols-1 overflow-hidden rounded-xl border border-gray-100 bg-white md:grid-cols-[20rem_1fr]">
-        <div className={`min-h-0 border-gray-100 md:border-r ${open ? "hidden md:block" : ""}`}><ConversationList me={me} /></div>
-        <div className={`min-h-0 flex-col ${open ? "flex" : "hidden md:flex"}`}>{children(me)}</div>
-      </div>
+    <main>
+      <Band><PageTitle>Mensagens</PageTitle></Band>
+      <Overlap>
+        <div className="grid h-[max(480px,min(72dvh,760px))] grid-cols-1 overflow-hidden rounded-[20px] bg-white md:grid-cols-[20rem_1fr]">
+          <div className={`min-h-0 border-gray-200 md:border-r ${open ? "hidden md:block" : ""}`}><ConversationList me={me} /></div>
+          <div className={`min-h-0 min-w-0 flex-col ${open ? "flex" : "hidden md:flex"}`}>{children(me)}</div>
+        </div>
+      </Overlap>
     </main>
   );
 }
@@ -57,11 +60,11 @@ function NewConversation({ username, me }: { username: string; me: string }) {
   const recipient = person.data;
   return (
     <section aria-label={`Nova conversa com ${recipient.name}`} className="flex h-full flex-col">
-      <header className="flex items-center gap-3 border-b border-gray-100 p-3">
-        <Avatar name={recipient.name} url={recipient.avatarUrl} size="sm" />
-        <span className="font-semibold">{recipient.name}</span>
+      <header className="flex items-center gap-3 border-b border-gray-200 px-5 py-4 sm:px-6">
+        <Avatar name={recipient.name} url={recipient.avatarUrl} />
+        <span className="font-bold">{recipient.name}</span>
       </header>
-      <p className="m-auto p-6 text-center text-gray-500">Comece a conversa com {recipient.name}.</p>
+      <p className="m-auto p-6 text-center text-gray-600">Comece a conversa com {recipient.name}.</p>
       <Composer autoFocus onSend={async (body) => {
         const message = await start.mutateAsync({ recipientId: recipient.id, body });
         await navigate(`/messages/${message.conversationId}`, { replace: true });
