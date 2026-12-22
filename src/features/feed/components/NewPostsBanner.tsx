@@ -47,7 +47,7 @@ export function NewPostsBanner({ scope }: { scope: FeedScope }) {
   return (
     <div className="sticky top-20 z-10 flex justify-center">
       <button type="button" onClick={() => void showNewest()}
-        className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-brand-900">
+        className="min-h-11 rounded-full bg-brand-500 px-5 text-sm font-semibold text-white shadow-lg hover:bg-brand-600">
         {bannerLabel(incoming.length)}
       </button>
     </div>

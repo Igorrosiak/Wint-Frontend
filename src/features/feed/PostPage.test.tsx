@@ -62,7 +62,8 @@ describe("PostPage", () => {
     renderRoute(`/posts/${mine.id}`, ada);
 
     const comment = (await screen.findByText("Comment 1")).closest("li");
-    await userEvent.click(within(comment as HTMLElement).getByRole("button", { name: /Excluir/ }));
+    await userEvent.click(within(comment as HTMLElement).getByRole("button", { name: "Mais opções do comentário" }));
+    await userEvent.click(within(comment as HTMLElement).getByRole("button", { name: "Excluir" }));
 
     expect(confirm).toHaveBeenCalled();
     expect(screen.getByText("Comment 1")).toBeInTheDocument();
@@ -76,7 +77,8 @@ describe("PostPage", () => {
     }));
     renderRoute(`/posts/${mine.id}`, ada);
 
-    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Mais opções do post" }));
+    await userEvent.click(screen.getByRole("button", { name: "Editar" }));
     const box = screen.getByRole("textbox", { name: "Editar post" });
     await userEvent.clear(box);
     await userEvent.type(box, "Fixed typo");
@@ -91,6 +93,7 @@ describe("PostPage", () => {
     const { router } = renderRoute(`/posts/${mine.id}`, ada);
 
     const card = await screen.findByRole("article");
+    await userEvent.click(within(card).getByRole("button", { name: "Mais opções do post" }));
     await userEvent.click(within(card).getByRole("button", { name: "Excluir" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Excluir" }));
 
