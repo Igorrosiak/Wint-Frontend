@@ -9,7 +9,7 @@ export function StatusMessage({ loading, error, empty, emptyText = "Nada por aqu
   }
   if (error) {
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-red-700">
         {errorMessage(error)}
       </p>
     );

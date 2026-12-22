@@ -5,7 +5,7 @@ export function LoadMoreButton({ query, label = "Carregar mais" }: { query: Quer
   if (!query.hasNextPage) return null;
   return (
     <button type="button" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}
-      className="mx-auto mt-3 block rounded-full px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60">
+      className="mx-auto mt-3 block min-h-11 rounded-full border border-gray-300 bg-white px-5 text-sm font-semibold text-brand-700 hover:border-brand-300 disabled:opacity-60">
       {query.isFetchingNextPage ? "Carregando..." : label}
     </button>
   );
